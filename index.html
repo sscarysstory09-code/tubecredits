@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>TubeCredits — Live Creator Video &amp; Credit Hub</title>
+  <meta name="description" content="TubeCredits: creators ek dusre ki videos poori dekhkar credits kamate hain aur apni video promote karte hain. Free creator community hub." />
+  <meta property="og:title" content="TubeCredits — Creator Video &amp; Credit Hub" />
+  <meta property="og:description" content="Video dekho, credits kamao, apni video promote karo." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#020617" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎬%3C/text%3E%3C/svg%3E" />
   <meta name="claude:search" content="TubeCredits is a dark-themed creator hub where YouTubers list their video or Shorts links and earn credits by watching other creators' videos. It has a watch-and-earn feed, an upload form, a credits log and an admin panel. Similar to a YouTube watch-exchange or creator promotion board." />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -153,7 +159,7 @@
       <div class="flex items-start gap-2.5">
         <i data-lucide="database" class="w-4 h-4 text-sky-400 shrink-0 mt-0.5"></i>
         <p>
-          <strong class="text-sky-300">Firebase-Ready File:</strong> Is file ko download karke code mein <code class="px-1.5 py-0.5 rounded bg-slate-900 text-amber-300 text-xs">FIREBASE_CONFIG</code> ke andar apna Firebase config paste karein aur Netlify Drop par upload kar dein — live multi-user Google Login aur Firestore database apne-aap ON ho jayega.
+          <strong class="text-sky-300">Firebase-Ready File:</strong> Is file ko download karke code mein <code class="px-1.5 py-0.5 rounded bg-slate-900 text-amber-300 text-xs">FIREBASE_CONFIG</code> ke andar apna Firebase config paste karein aur hosting (GitHub Pages ya Netlify) par upload kar dein — live multi-user Google Login aur Firestore database apne-aap ON ho jayega.
         </p>
       </div>
       <button id="dismissFbBannerBtn" class="text-sky-300/70 hover:text-sky-200 p-1 rounded-lg shrink-0" aria-label="Dismiss banner">
@@ -229,7 +235,7 @@
         <div class="flex items-start justify-between gap-4 border-b border-slate-800 pb-4">
           <div>
             <h1 class="text-xl font-bold text-white">Apna YouTube Video Link Upload Karein</h1>
-            <p class="text-sm text-slate-400 mt-1">Video list karne ke liye <span id="uploadCostInline" class="text-amber-400 font-semibold">0 Credits (Owner Free)</span> lagte hain. Har video <strong>24 hours</strong> tak live rahegi, phir apne-aap remove ho jayegi.</p>
+            <p class="text-sm text-slate-400 mt-1">Video list karne ke liye <span id="uploadCostInline" class="text-amber-400 font-semibold">0 Credits (Owner Free)</span> lagte hain. Creator ki har video <strong>24 hours</strong> tak live rahegi, phir apne-aap remove ho jayegi. Admin ki videos permanent rehti hain.</p>
           </div>
           <div class="px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold shrink-0">
             Balance: <span id="uploadBalanceLabel">∞ Unlimited</span>
@@ -385,7 +391,7 @@
           <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3 text-xs space-y-1 text-slate-300">
             <div>Normal Short Video: <strong class="text-white">3 Shorts = +1 Cr</strong> | Owner Short: <strong class="text-amber-300">1 Short = +1 Cr</strong></div>
             <div>Normal Long Video: <strong class="text-white">+4 Cr</strong> | Owner Long Video: <strong class="text-amber-300">+6 Cr</strong></div>
-            <div>Auto-Expiry Rule: <strong class="text-rose-300">Har video 24 hours ke baad auto-remove</strong></div>
+            <div>Auto-Expiry Rule: <strong class="text-rose-300">Creator videos 24 hours ke baad auto-remove, Admin videos permanent</strong></div>
           </div>
         </div>
 
@@ -412,6 +418,15 @@
       </div>
     </section>
   </main>
+  <footer class="max-w-6xl mx-auto px-4 py-6 text-center text-[11px] text-slate-500">
+    <button data-legal="privacy" class="underline hover:text-slate-300">Privacy Policy</button> • <button data-legal="terms" class="underline hover:text-slate-300">Terms</button>
+    <div class="mt-1">Independent creator community tool. YouTube, Google LLC ka trademark hai; ye site YouTube se affiliated nahi hai.</div>
+  </footer>
+  <dialog id="legalDlg" class="rounded-2xl bg-slate-900 text-slate-200 border border-slate-700 p-5 max-w-md w-[92vw]">
+    <h3 id="legalTitle" class="font-bold text-white mb-2"></h3>
+    <p id="legalBody" class="text-xs leading-relaxed"></p>
+    <button id="legalClose" class="mt-4 px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold">Band karein</button>
+  </dialog>
 
   <!-- WATCH VIDEO MODAL -->
   <div id="watchModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-sm">
@@ -471,6 +486,7 @@
           <label for="feedbackInput" class="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
             <i data-lucide="message-square" class="w-3.5 h-3.5 text-sky-400"></i> Optional Creator Feedback
           </label>
+          <select id="ratingInput" class="w-full mb-2 px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-white"><option value="0">Rating dein (optional)</option><option value="5">★★★★★ Zabardast</option><option value="4">★★★★ Acchi</option><option value="3">★★★ Theek-thaak</option><option value="2">★★ Kamzor</option><option value="1">★ Bekaar</option></select>
           <input id="feedbackInput" type="text" maxlength="120" placeholder="Creator ko video ke baare mein genuine feedback dein..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500" />
         </div>
       </div>
@@ -518,6 +534,7 @@
         <form id="creatorLoginForm" class="space-y-3">
           <input id="loginEmail" type="email" required placeholder="Gmail address (e.g. you@gmail.com)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-red-500" />
           <input id="loginPassword" type="password" required placeholder="Password" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-red-500" />
+          <button type="button" id="forgotBtn" class="text-xs text-sky-400 hover:text-sky-300 underline">Password bhool gaye?</button>
           <button type="submit" class="w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-sm transition">Login</button>
         </form>
 
@@ -649,7 +666,7 @@
         parsed.users.forEach(u => { if (typeof u.shortsProgress !== 'number') u.shortsProgress = 0; });
         parsed.videos = parsed.videos
           .map(v => ({ ...v, uploadedAt: v.uploadedAt || now, expiresAt: v.expiresAt || ((v.uploadedAt || now) + VIDEO_TTL_MS) }))
-          .filter(v => v.expiresAt > now);
+          .filter(v => v.isOwnerVideo || v.expiresAt > now);
         return parsed;
       } catch (e) {
         return getDefaultState();
@@ -680,7 +697,7 @@
     }
 
     function isOwnerUser(user) {
-      return Boolean(user && user.email && user.email.toLowerCase() === ADMIN_EMAIL);
+      return Boolean(user && user.email && user.email.toLowerCase() === ADMIN_EMAIL && user.verified !== false);
     }
 
     function extractYouTubeId(url) {
@@ -768,6 +785,7 @@
       try {
         if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
         fbAuth = firebase.auth();
+        fbAuth.getRedirectResult().catch(() => {});
         fbDb = firebase.firestore();
 
         document.getElementById('firebaseSetupBanner').classList.add('hidden');
@@ -781,7 +799,7 @@
           const list = [];
           snap.forEach(doc => {
             const d = doc.data();
-            if ((d.expiresAt || 0) > now) {
+            if (d.isOwnerVideo || (d.expiresAt || 0) > now) {
               list.push({ id: doc.id, ...d });
             } else if (isOwnerUser(getCurrentUser())) {
               fbDb.collection('videos').doc(doc.id).delete().catch(() => {});
@@ -799,18 +817,19 @@
             return;
           }
           const email = (fbUser.email || '').toLowerCase();
-          const owner = email === ADMIN_EMAIL;
+          const owner = email === ADMIN_EMAIL && fbUser.emailVerified === true;
           const userRef = fbDb.collection('users').doc(fbUser.uid);
           const snap = await userRef.get();
           let profile;
           if (snap.exists) {
-            profile = { id: fbUser.uid, ...snap.data(), role: owner ? 'owner' : 'creator' };
+            profile = { id: fbUser.uid, ...snap.data(), role: owner ? 'owner' : 'creator', verified: fbUser.emailVerified === true };
           } else {
             profile = {
               id: fbUser.uid,
               name: fbUser.displayName || email.split('@')[0],
               channel: '@' + (fbUser.displayName || email.split('@')[0]).replace(/\s+/g, ''),
               email,
+              verified: fbUser.emailVerified === true,
               role: owner ? 'owner' : 'creator',
               credits: 0,
               shortsProgress: 0,
@@ -849,7 +868,7 @@
     function purgeExpiredVideos(silent = false) {
       const now = Date.now();
       const before = state.videos.length;
-      state.videos = state.videos.filter(v => (v.expiresAt || (now + VIDEO_TTL_MS)) > now);
+      state.videos = state.videos.filter(v => v.isOwnerVideo || (v.expiresAt || (now + VIDEO_TTL_MS)) > now);
       if (state.videos.length < before) {
         saveLocalState();
         renderAll();
@@ -1137,9 +1156,9 @@
                 <h3 class="font-bold text-sm sm:text-base text-white line-clamp-2 leading-snug">${escapeHtml(v.title)}</h3>
                 <div class="mt-1.5 flex items-center justify-between text-xs text-slate-400">
                   <span class="truncate font-medium text-slate-300">${escapeHtml(v.channel)}</span>
-                  <span class="shrink-0 text-rose-300/90 font-medium">${formatTimeRemaining(v.expiresAt)}</span>
+                  <span class="shrink-0 text-rose-300/90 font-medium">${(v.isOwnerVideo ? '♾ Permanent' : formatTimeRemaining(v.expiresAt))}</span>
                 </div>
-                <div class="text-[11px] text-slate-500 mt-0.5">${v.views || 0} full watches</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">${v.views || 0} full watches${(() => { const rs = (v.reviews || []).filter(r => r.rating > 0); return rs.length ? ' • ★ ' + (rs.reduce((a, r) => a + r.rating, 0) / rs.length).toFixed(1) + ' (' + rs.length + ')' : ''; })()}</div>
               </div>
               <button data-watch-id="${v.id}" class="watch-btn w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 ${
                 isWatched
@@ -1149,12 +1168,24 @@
                 <i data-lucide="${isWatched ? 'rotate-cw' : 'play-circle'}" class="w-4 h-4"></i>
                 ${isWatched ? 'Rewatch Video' : (v.format === 'short' && !v.isOwnerVideo ? 'Full Dekhein (+1/3 Short)' : `Full Dekhein (+${v.reward} Cr)`)}
               </button>
+              <div class="flex items-center justify-between gap-2 text-[11px]">
+                ${v.isOwnerVideo ? `<a href="https://www.youtube.com/${encodeURI(v.channel)}?sub_confirmation=1" target="_blank" rel="noopener noreferrer" class="text-purple-300 hover:text-purple-200 underline">Channel Subscribe karein (credit nahi milta)</a>` : '<span></span>'}
+                ${isMine ? '' : `<button data-report-id="${v.id}" class="report-btn text-slate-500 hover:text-rose-400">🚩 Report</button>`}
+              </div>
             </div>
           </article>
         `;
       }).join('');
 
       grid.querySelectorAll('.watch-btn').forEach(btn => btn.addEventListener('click', () => openWatchModal(btn.dataset.watchId)));
+      grid.querySelectorAll('.report-btn').forEach(btn => btn.addEventListener('click', async () => {
+        const u = getCurrentUser();
+        if (!u) { openAuthModal('login'); return; }
+        const vid = btn.dataset.reportId;
+        if (IS_FIREBASE_CONFIGURED && fbDb) await fbDb.collection('reports').doc(vid + '_' + u.id).set({ videoId: vid, by: u.id, at: Date.now() }).catch(() => {});
+        btn.textContent = 'Reported ✓'; btn.disabled = true;
+        showToast('Report mil gaya. Admin review karega.', 'success');
+      }));
     }
 
     function renderMyVideos() {
@@ -1171,7 +1202,7 @@
           <div class="min-w-0 space-y-1">
             <h3 class="font-bold text-white text-sm sm:text-base truncate">${escapeHtml(v.title)}</h3>
             <p class="text-xs text-slate-400">${escapeHtml(v.channel)} • ${formatDuration(v.duration)} • ${getVideoRewardLabel(v)}</p>
-            <p class="text-xs text-emerald-400 font-medium">${v.views || 0} full watches • <span class="text-rose-300">${formatTimeRemaining(v.expiresAt)}</span></p>
+            <p class="text-xs text-emerald-400 font-medium">${v.views || 0} full watches • <span class="text-rose-300">${(v.isOwnerVideo ? '♾ Permanent' : formatTimeRemaining(v.expiresAt))}</span></p>
           </div>
           <div class="flex flex-col gap-2 shrink-0">
             <button data-watch-id="${v.id}" class="my-watch-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white transition">Preview</button>
@@ -1268,7 +1299,7 @@
         <div class="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="min-w-0">
             <div class="text-sm font-semibold text-white truncate">${escapeHtml(v.title)}</div>
-            <div class="text-xs text-slate-400 mt-0.5">${escapeHtml(v.channel)} • ${formatDuration(v.duration)} • ${getVideoRewardLabel(v)} • <span class="text-rose-300">${formatTimeRemaining(v.expiresAt)}</span></div>
+            <div class="text-xs text-slate-400 mt-0.5">${escapeHtml(v.channel)} • ${formatDuration(v.duration)} • ${getVideoRewardLabel(v)} • <span class="text-rose-300">${(v.isOwnerVideo ? '♾ Permanent' : formatTimeRemaining(v.expiresAt))}</span></div>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <button data-pin-id="${v.id}" class="admin-pin-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 transition">${v.pinned ? 'Unpin' : 'Pin Top'}</button>
@@ -1373,6 +1404,7 @@
       if (!video) return;
       activeVideo = video;
       watchSeconds = 0;
+      window._wStart = Date.now();
       isTimerPaused = true;
       isClaimReady = false;
 
@@ -1381,6 +1413,7 @@
       document.getElementById('modalFormatBadge').textContent = video.format === 'short' ? 'Short Video (9:16)' : 'Long / Full Video (16:9)';
       document.getElementById('modalRewardBadge').textContent = getVideoRewardLabel(video);
       document.getElementById('feedbackInput').value = '';
+      document.getElementById('ratingInput').value = '0';
 
       const modal = document.getElementById('watchModal');
       modal.classList.remove('hidden');
@@ -1436,11 +1469,11 @@
           });
         } catch (e) {
           container.innerHTML = `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(video.ytId)}?autoplay=0&rel=0" title="YouTube video player" frameborder="0" allowfullscreen></iframe>`;
-          startTimerLoop();
+          showToast('YouTube player load nahi hua. Page refresh karke dobara try karein.', 'error');
         }
       } else {
         container.innerHTML = `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(video.ytId)}?autoplay=0&rel=0" title="YouTube video player" frameborder="0" allowfullscreen></iframe>`;
-        startTimerLoop();
+        showToast('YouTube player load nahi hua. Page refresh karke dobara try karein.', 'error');
       }
       updateWatchUI();
     }
@@ -1512,13 +1545,30 @@
         showToast('Google Sign-In live hone ke liye file mein apna FIREBASE_CONFIG paste karein.', 'warning');
         return;
       }
+      if (/FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)/i.test(navigator.userAgent)) {
+        showToast('Instagram/WhatsApp ke in-app browser mein Google login block ho sakta hai. Link ko Chrome mein kholein.', 'warning');
+      }
+      const provider = new firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
       try {
-        const provider = new firebase.auth.GoogleAuthProvider();
         await fbAuth.signInWithPopup(provider);
         closeAuthModal();
         showToast('Google Login successful!', 'success');
       } catch (err) {
-        showToast('Google Login fail hua: ' + (err.message || 'Check Firebase Authorized Domains'), 'error');
+        const c = err && err.code;
+        if (c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request') return;
+        if (c === 'auth/popup-blocked' || c === 'auth/operation-not-supported-in-this-environment') {
+          showToast('Popup block hua, redirect se login kar rahe hain...', 'info');
+          fbAuth.signInWithRedirect(provider);
+          return;
+        }
+        const msgs = {
+          'auth/unauthorized-domain': 'Is website ka domain Firebase ke Authorized domains mein add nahi hai.',
+          'auth/operation-not-allowed': 'Firebase mein Google sign-in ON nahi hai.',
+          'auth/network-request-failed': 'Internet check karein aur dobara try karein.',
+          'auth/too-many-requests': 'Bahut zyada try ho gaye. Thodi der baad dobara try karein.'
+        };
+        showToast(msgs[c] || ('Google Login fail hua: ' + (err.message || 'dobara try karein')), 'error');
       }
     });
 
@@ -1542,7 +1592,8 @@
         try {
           const cred = await fbAuth.createUserWithEmailAndPassword(email, password);
           await cred.user.updateProfile({ displayName: name });
-          const owner = email === ADMIN_EMAIL;
+          await cred.user.sendEmailVerification().catch(() => {});
+          const owner = false;
           await fbDb.collection('users').doc(cred.user.uid).set({
             name,
             channel: rawChannel.startsWith('@') ? rawChannel : '@' + rawChannel,
@@ -1555,7 +1606,7 @@
           });
           e.target.reset();
           closeAuthModal();
-          showToast(`Welcome ${name}!`, 'success');
+          showToast(`Welcome ${name}! Email par verification link bheja gaya hai — verify karne ke baad credits milenge.`, 'success');
         } catch (err) {
           showToast(err.message || 'Signup failed', 'error');
         }
@@ -1666,18 +1717,28 @@
     document.getElementById('watchModal').addEventListener('click', e => { if (e.target.id === 'watchModal') closeWatchModal(); });
     document.getElementById('toggleTimerBtn').addEventListener('click', () => {
       if (!activeVideo || isClaimReady) return;
-      isTimerPaused = !isTimerPaused;
+      if (!isTimerPaused) { try { watchPlayer.pauseVideo(); } catch (e) { isTimerPaused = true; } }
+      else { try { watchPlayer.playVideo(); } catch (e) { showToast('Player ready nahi hai.', 'warning'); } }
       updateWatchUI();
     });
 
     document.getElementById('claimCreditBtn').addEventListener('click', async () => {
       const user = getCurrentUser();
       if (!user || !activeVideo || !isClaimReady || watchSeconds < activeVideo.duration) return;
+      if (IS_FIREBASE_CONFIGURED && fbAuth && fbAuth.currentUser && !fbAuth.currentUser.emailVerified) { showToast('Pehle apna email verify karein (inbox/spam check karein).', 'warning'); return; }
+      if (Date.now() - (window._wStart || 0) < activeVideo.duration * 900) { showToast('Video poori dekhni hogi.', 'warning'); return; }
       const vid = activeVideo;
       user.watchedIds = user.watchedIds || [];
       user.history = user.history || [];
       user.watchedIds.push(vid.id);
       vid.views = (vid.views || 0) + 1;
+      const rating = parseInt(document.getElementById('ratingInput').value, 10) || 0;
+      const fbText = document.getElementById('feedbackInput').value.trim().slice(0, 120);
+      if (rating || fbText) {
+        const review = { by: user.id, name: user.name || '', rating, text: fbText, at: Date.now() };
+        vid.reviews = [...(vid.reviews || []), review];
+        if (IS_FIREBASE_CONFIGURED && fbDb) fbDb.collection('videos').doc(vid.id).update({ reviews: firebase.firestore.FieldValue.arrayUnion(review) }).catch(() => {});
+      }
 
       const fb = document.getElementById('feedbackInput').value.trim();
       const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -1787,6 +1848,9 @@
       }
       const ytId = extractYouTubeId(document.getElementById('ytUrl').value.trim());
       if (!ytId) { showToast('Sahi YouTube video link dalein.', 'error'); return; }
+      if (IS_FIREBASE_CONFIGURED && fbAuth && fbAuth.currentUser && !fbAuth.currentUser.emailVerified) { showToast('Upload ke liye pehle email verify karein.', 'warning'); return; }
+      if (state.videos.some(v => v.ytId === ytId)) { showToast('Ye video pehle se live hai.', 'error'); return; }
+      if (!owner && state.videos.filter(v => v.ownerUserId === user.id && Date.now() - v.uploadedAt < 864e5).length >= 3) { showToast('24 ghante mein max 3 videos upload ho sakte hain.', 'warning'); return; }
       const duration = parseInt(document.getElementById('ytDuration').value, 10) || 0;
       if (duration <= 0) {
         showToast('Video length detect hone ka wait karein ya exact Min/Sec dalein.', 'warning');
@@ -1816,7 +1880,7 @@
         isOwnerVideo: owner,
         ownerUserId: user.id,
         uploadedAt: nowTs,
-        expiresAt: nowTs + VIDEO_TTL_MS
+        expiresAt: owner ? 0 : nowTs + VIDEO_TTL_MS
       };
 
       if (!owner) user.credits -= effectiveCost;
@@ -1832,6 +1896,7 @@
       if (IS_FIREBASE_CONFIGURED && fbDb) {
         const docPayload = { ...newVid };
         delete docPayload.id;
+        if (!owner) docPayload.expireAt = firebase.firestore.Timestamp.fromMillis(newVid.expiresAt);
         await fbDb.collection('videos').add(docPayload);
         await persistUserDoc(user);
       } else {
@@ -1847,9 +1912,29 @@
       document.getElementById('manualDurationWrap').classList.add('hidden');
       document.getElementById('retryDetectBtn').classList.add('hidden');
       document.querySelector('input[name="videoFormat"][value="long"]').checked = true;
-      showToast(`Video 24 hours ke liye live ho gaya! (${getVideoRewardLabel(newVid)})`, 'success');
+      showToast(owner ? `Admin video permanent live ho gayi! (${getVideoRewardLabel(newVid)})` : `Video 24 hours ke liye live ho gaya! (${getVideoRewardLabel(newVid)})`, 'success');
       switchTab('feed');
     });
+
+    document.getElementById('forgotBtn').addEventListener('click', async () => {
+      const em = document.getElementById('loginEmail').value.trim();
+      if (!IS_FIREBASE_CONFIGURED || !fbAuth) { showToast('Password reset live (Firebase) site par hi kaam karta hai.', 'warning'); return; }
+      if (!em) { showToast('Pehle upar apna Gmail likhein.', 'warning'); return; }
+      try { await fbAuth.sendPasswordResetEmail(em); showToast('Password reset link email par bhej diya.', 'success'); }
+      catch (err) { showToast(err.message || 'Reset fail hua.', 'error'); }
+    });
+
+    const LEGAL = {
+      privacy: ['Privacy Policy', 'Hum aapka naam, channel handle, email aur site par aapki activity (credits, videos, ratings) Firebase (Google) par save karte hain. Ye data sirf site chalane ke liye use hota hai, kisi ko bechta nahi. Data delete karwane ke liye is email par likhein: ' + ADMIN_EMAIL],
+      terms: ['Terms', 'Sirf apni ya authorised videos dalein. Fake views, bots, spam, adult ya illegal content mana hai. Rule todne par video hata di jayegi aur account ban ho sakta hai. Credits ki koi paise ki value nahi hai. Site "as is" di jati hai.']
+    };
+    document.querySelectorAll('[data-legal]').forEach(b => b.addEventListener('click', () => {
+      const [t, body] = LEGAL[b.dataset.legal];
+      document.getElementById('legalTitle').textContent = t;
+      document.getElementById('legalBody').textContent = body;
+      document.getElementById('legalDlg').showModal();
+    }));
+    document.getElementById('legalClose').addEventListener('click', () => document.getElementById('legalDlg').close());
 
     // Boot
     initFirebaseLive();
