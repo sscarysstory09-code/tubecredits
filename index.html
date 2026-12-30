@@ -261,7 +261,7 @@
                   <div class="flex items-center gap-2 font-bold text-sm text-white">
                     <i data-lucide="clapperboard" class="w-4 h-4 text-sky-400"></i> Long / Full Video
                   </div>
-                  <p id="longRewardHint" class="text-xs text-slate-400 mt-1">Over 60s • 1 Long Video = +6 Credits (Owner Extra!)</p>
+                  <p id="longRewardHint" class="text-xs text-slate-400 mt-1">Over 60s • har ~2 min ka credit (Owner x1.5, max +6)</p>
                 </div>
               </label>
             </div>
@@ -313,7 +313,7 @@
             <div>
               <label class="block text-sm font-medium text-slate-200 mb-1.5">Viewer Reward</label>
               <div id="computedRewardBox" class="w-full px-3.5 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/35 text-sm font-bold text-amber-300 flex items-center justify-between">
-                <span id="computedRewardText">+6 Credits</span>
+                <span id="computedRewardText">Length detect hone par dikhega</span>
                 <span id="ownerBonusTag" class="text-[10px] px-1.5 py-0.5 rounded bg-purple-600 text-white">Owner Extra</span>
               </div>
             </div>
@@ -390,7 +390,7 @@
           </div>
           <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3 text-xs space-y-1 text-slate-300">
             <div>Normal Short Video: <strong class="text-white">3 Shorts = +1 Cr</strong> | Owner Short: <strong class="text-amber-300">1 Short = +1 Cr</strong></div>
-            <div>Normal Long Video: <strong class="text-white">+4 Cr</strong> | Owner Long Video: <strong class="text-amber-300">+6 Cr</strong></div>
+            <div>Long Video (60s+): <strong class="text-white">har ~2 min = +1 Cr, max +4</strong> | Owner: <strong class="text-amber-300">x1.5, max +6</strong></div>
             <div>Auto-Expiry Rule: <strong class="text-rose-300">Creator videos 24 hours ke baad auto-remove, Admin videos permanent</strong></div>
           </div>
         </div>
@@ -730,6 +730,12 @@
       return hrs > 0 ? `${hrs}h ${mins}m left` : `${Math.max(1, mins)}m left`;
     }
 
+    // Credits video ki asli length se: har ~2 min = 1 credit (max 4). Owner x1.5 (max 6). Short (<=60s) alag rule.
+    function calcReward(owner, sec) {
+      if (sec <= 60) return owner ? 1 : 0;
+      const base = Math.min(4, Math.max(1, Math.round(sec / 120)));
+      return owner ? Math.min(6, Math.round(base * 1.5)) : base;
+    }
     function getVideoRewardLabel(v) {
       if (v.format === 'short') return v.isOwnerVideo ? '+1 Cr (Owner)' : '3 Shorts = +1 Cr';
       return `+${v.reward} Credits`;
@@ -777,7 +783,7 @@
           watchedIds: user.watchedIds || [],
           history: (user.history || []).slice(0, 50)
         }, { merge: true });
-      } catch (e) {}
+      } catch (e) { showToast('Credits save nahi ho paaye. Page refresh karke dobara try karein.', 'error'); }
     }
 
     async function initFirebaseLive() {
@@ -1000,11 +1006,12 @@
         ? 'Up to 60s • 1 Short = +1 Credit (Owner Extra!)'
         : 'Up to 60s • 3 Shorts = +1 Credit';
       document.getElementById('longRewardHint').textContent = owner
-        ? `Over 60s • 1 Long Video = +${longRew} Credits (Owner Extra!)`
-        : `Over 60s • 1 Long Video = +${longRew} Credits`;
-      document.getElementById('computedRewardText').textContent = format === 'short'
-        ? (owner ? '+1 Credit / Short' : '+1 Cr / 3 Shorts')
-        : `+${longRew} Credits`;
+        ? 'Over 60s • har ~2 min ka credit (Owner x1.5, max +6)'
+        : 'Over 60s • har ~2 min ka +1 Credit (max +4)';
+      const d = detectedDurationSecs;
+      document.getElementById('computedRewardText').textContent = d <= 0
+        ? 'Length detect hone par dikhega'
+        : (d <= 60 ? (owner ? '+1 Credit / Short' : '+1 Cr / 3 Shorts') : `+${calcReward(owner, d)} Credits (${formatDuration(d)})`);
       document.getElementById('ownerBonusTag').classList.toggle('hidden', !owner);
     }
 
@@ -1402,6 +1409,7 @@
       }
       const video = state.videos.find(v => v.id === videoId);
       if (!video) return;
+      if (video.ownerUserId === user.id && !video.isOwnerVideo) { showToast('Apni video par credits nahi milte.', 'warning'); return; }
       activeVideo = video;
       watchSeconds = 0;
       window._wStart = Date.now();
@@ -1447,9 +1455,10 @@
               onReady: (ev) => {
                 try {
                   const realDur = Math.round(ev.target.getDuration() || 0);
-                  if (realDur > 0 && activeVideo && activeVideo.id === video.id && activeVideo.duration !== realDur) {
+                  if (realDur > 0 && activeVideo && activeVideo.id === video.id) {
                     activeVideo.duration = realDur;
                     activeVideo.format = realDur <= 60 ? 'short' : 'long';
+                    activeVideo.reward = calcReward(!!activeVideo.isOwnerVideo, realDur);
                     saveLocalState();
                     updateWatchUI();
                   }
@@ -1858,11 +1867,11 @@
         return;
       }
 
-      const format = getSelectedFormat();
+      const format = duration <= 60 ? 'short' : 'long';
       const title = document.getElementById('ytTitle').value.trim();
       const rawChannel = document.getElementById('ytChannel').value.trim();
       const category = document.getElementById('ytCategory').value;
-      const reward = owner ? REWARD_RULES.owner[format] : REWARD_RULES.creator[format];
+      const reward = calcReward(owner, duration);
       const pinned = owner && document.getElementById('ytPinned').checked;
       const nowTs = Date.now();
 
