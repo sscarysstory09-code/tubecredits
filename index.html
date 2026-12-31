@@ -9,6 +9,11 @@
   <meta property="og:description" content="Video dekho, credits kamao, apni video promote karo." />
   <meta property="og:type" content="website" />
   <meta name="theme-color" content="#020617" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="TubeCredits" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎬%3C/text%3E%3C/svg%3E" />
   <meta name="claude:search" content="TubeCredits is a dark-themed creator hub where YouTubers list their video or Shorts links and earn credits by watching other creators' videos. It has a watch-and-earn feed, an upload form, a credits log and an admin panel. Similar to a YouTube watch-exchange or creator promotion board." />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -422,6 +427,7 @@
     <button data-legal="privacy" class="underline hover:text-slate-300">Privacy Policy</button> • <button data-legal="terms" class="underline hover:text-slate-300">Terms</button>
     <div class="mt-1">Independent creator community tool. YouTube, Google LLC ka trademark hai; ye site YouTube se affiliated nahi hai.</div>
   </footer>
+  <button id="installBtn" class="hidden fixed right-3 z-30 px-3 py-2 rounded-full bg-red-600 hover:bg-red-500 text-white text-xs font-bold shadow-lg" style="bottom: calc(env(safe-area-inset-bottom, 0px) + 12px)">📲 App install karein</button>
   <dialog id="legalDlg" class="rounded-2xl bg-slate-900 text-slate-200 border border-slate-700 p-5 max-w-md w-[92vw]">
     <h3 id="legalTitle" class="font-bold text-white mb-2"></h3>
     <p id="legalBody" class="text-xs leading-relaxed"></p>
@@ -451,6 +457,7 @@
         <div id="watchPlayerContainer" class="video-aspect rounded-xl overflow-hidden bg-black border border-slate-800">
           <div id="ytWatchPlayerMount"></div>
         </div>
+        <a id="modalSubLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-red-600/15 border border-red-500/30 text-red-300 hover:bg-red-600/25 text-xs font-bold">▶ Channel subscribe karein</a>
 
         <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
@@ -665,7 +672,7 @@
         const now = Date.now();
         parsed.users.forEach(u => { if (typeof u.shortsProgress !== 'number') u.shortsProgress = 0; });
         parsed.videos = parsed.videos
-          .map(v => ({ ...v, uploadedAt: v.uploadedAt || now, expiresAt: v.expiresAt || ((v.uploadedAt || now) + VIDEO_TTL_MS) }))
+          .map(v => normalizeVideo({ ...v, uploadedAt: v.uploadedAt || now, expiresAt: v.expiresAt || ((v.uploadedAt || now) + VIDEO_TTL_MS) }))
           .filter(v => v.isOwnerVideo || v.expiresAt > now);
         return parsed;
       } catch (e) {
@@ -730,11 +737,25 @@
       return hrs > 0 ? `${hrs}h ${mins}m left` : `${Math.max(1, mins)}m left`;
     }
 
+    function ytChannelUrl(ch) {
+      let h = String(ch || '').replace(/[^@\w.\-\u00C0-\uFFFF]/g, '');
+      if (!h.startsWith('@')) h = '@' + h;
+      return 'https://www.youtube.com/' + encodeURI(h) + '?sub_confirmation=1';
+    }
     // Credits video ki asli length se: har ~2 min = 1 credit (max 4). Owner x1.5 (max 6). Short (<=60s) alag rule.
     function calcReward(owner, sec) {
       if (sec <= 60) return owner ? 1 : 0;
       const base = Math.min(4, Math.max(1, Math.round(sec / 120)));
       return owner ? Math.min(6, Math.round(base * 1.5)) : base;
+    }
+    // Purani videos ka format aur reward bhi duration se sahi karo (stored reward par bharosa nahi)
+    function normalizeVideo(v) {
+      const d = Number(v.duration) || 0;
+      if (d > 0) {
+        v.format = d <= 60 ? 'short' : 'long';
+        v.reward = calcReward(!!v.isOwnerVideo, d);
+      }
+      return v;
     }
     function getVideoRewardLabel(v) {
       if (v.format === 'short') return v.isOwnerVideo ? '+1 Cr (Owner)' : '3 Shorts = +1 Cr';
@@ -806,7 +827,7 @@
           snap.forEach(doc => {
             const d = doc.data();
             if (d.isOwnerVideo || (d.expiresAt || 0) > now) {
-              list.push({ id: doc.id, ...d });
+              list.push(normalizeVideo({ id: doc.id, ...d }));
             } else if (isOwnerUser(getCurrentUser())) {
               fbDb.collection('videos').doc(doc.id).delete().catch(() => {});
             }
@@ -1176,7 +1197,7 @@
                 ${isWatched ? 'Rewatch Video' : (v.format === 'short' && !v.isOwnerVideo ? 'Full Dekhein (+1/3 Short)' : `Full Dekhein (+${v.reward} Cr)`)}
               </button>
               <div class="flex items-center justify-between gap-2 text-[11px]">
-                ${v.isOwnerVideo ? `<a href="https://www.youtube.com/${encodeURI(v.channel)}?sub_confirmation=1" target="_blank" rel="noopener noreferrer" class="text-purple-300 hover:text-purple-200 underline">Channel Subscribe karein (credit nahi milta)</a>` : '<span></span>'}
+                <a href="${ytChannelUrl(v.channel)}" target="_blank" rel="noopener noreferrer" class="text-red-300 hover:text-red-200 underline">▶ Channel subscribe karein</a>
                 ${isMine ? '' : `<button data-report-id="${v.id}" class="report-btn text-slate-500 hover:text-rose-400">🚩 Report</button>`}
               </div>
             </div>
@@ -1420,6 +1441,7 @@
       document.getElementById('modalChannel').textContent = `${video.channel} • ${video.category}${video.isOwnerVideo ? ' • ★ Owner Bonus Video' : ''}`;
       document.getElementById('modalFormatBadge').textContent = video.format === 'short' ? 'Short Video (9:16)' : 'Long / Full Video (16:9)';
       document.getElementById('modalRewardBadge').textContent = getVideoRewardLabel(video);
+      document.getElementById('modalSubLink').href = ytChannelUrl(video.channel);
       document.getElementById('feedbackInput').value = '';
       document.getElementById('ratingInput').value = '0';
 
@@ -1944,6 +1966,29 @@
       document.getElementById('legalDlg').showModal();
     }));
     document.getElementById('legalClose').addEventListener('click', () => document.getElementById('legalDlg').close());
+
+    // ---- Home screen / App install (PWA)
+    let deferredInstall = null;
+    const installBtn = document.getElementById('installBtn');
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (!isStandalone) installBtn.classList.remove('hidden');
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstall = e; });
+    window.addEventListener('appinstalled', () => { installBtn.classList.add('hidden'); deferredInstall = null; });
+    installBtn.addEventListener('click', async () => {
+      if (deferredInstall) {
+        deferredInstall.prompt();
+        try { await deferredInstall.userChoice; } catch (e) {}
+        deferredInstall = null;
+        return;
+      }
+      const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      document.getElementById('legalTitle').textContent = 'Home screen par add karein';
+      document.getElementById('legalBody').textContent = ios
+        ? 'Safari mein neeche Share button dabayein, phir "Add to Home Screen" chunein.'
+        : 'Chrome ke upar right mein teen dot (⋮) dabayein, phir "Add to Home screen" ya "Install app" chunein.';
+      document.getElementById('legalDlg').showModal();
+    });
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
     // Boot
     initFirebaseLive();
