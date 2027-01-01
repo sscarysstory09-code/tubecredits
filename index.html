@@ -199,6 +199,31 @@
         </div>
       </div>
 
+      <!-- Official Community Card (Instagram & Telegram) -->
+      <div class="rounded-2xl p-[1px] bg-gradient-to-r from-pink-500/40 via-purple-500/35 to-sky-500/40 shadow-lg shadow-purple-950/20">
+        <div class="rounded-2xl bg-slate-900/95 backdrop-blur-md p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-slate-800/90 border border-slate-700/80 flex items-center justify-center shrink-0">
+              <i data-lucide="badge-check" class="w-5 h-5 text-sky-400"></i>
+            </div>
+            <div class="min-w-0">
+              <h2 class="text-sm sm:text-base font-bold text-white leading-tight">TubeCredits Official Community</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Updates aur creators support ke liye join karein</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:flex items-center gap-2.5 shrink-0">
+            <a href="https://www.instagram.com/tubecredits?jplx=MWVvbng3aTk3eWJ3dw==" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 via-pink-600 to-purple-600 hover:brightness-110 text-white text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 shadow-md shadow-pink-600/20">
+              <i data-lucide="instagram" class="w-4 h-4 shrink-0"></i>
+              <span class="truncate">Follow Instagram</span>
+            </a>
+            <a href="https://t.me/+dYVo_Mn0R2xiYmJl" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2.5 rounded-xl bg-[#229ED9] hover:bg-[#1e8ec4] text-white text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 shadow-md shadow-sky-500/20">
+              <i data-lucide="send" class="w-4 h-4 shrink-0"></i>
+              <span class="truncate">Join Telegram</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
       <!-- Format Tabs (All / Shorts / Long Full Video) + Search -->
       <div class="glass-card rounded-2xl p-3.5 space-y-3">
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
@@ -423,8 +448,16 @@
       </div>
     </section>
   </main>
-  <footer class="max-w-6xl mx-auto px-4 py-6 text-center text-[11px] text-slate-500">
-    <button data-legal="privacy" class="underline hover:text-slate-300">Privacy Policy</button> • <button data-legal="terms" class="underline hover:text-slate-300">Terms</button>
+  <footer class="max-w-6xl mx-auto px-4 py-6 text-center text-[11px] text-slate-500 space-y-2.5">
+    <div class="flex items-center justify-center gap-2.5">
+      <a href="https://www.instagram.com/tubecredits?jplx=MWVvbng3aTk3eWJ3dw==" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-pink-500/15 hover:bg-pink-500/25 border border-pink-500/30 text-pink-300 text-xs font-semibold transition">
+        <i data-lucide="instagram" class="w-3.5 h-3.5"></i> Instagram
+      </a>
+      <a href="https://t.me/+dYVo_Mn0R2xiYmJl" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 text-xs font-semibold transition">
+        <i data-lucide="send" class="w-3.5 h-3.5"></i> Telegram Group
+      </a>
+    </div>
+    <div><button data-legal="privacy" class="underline hover:text-slate-300">Privacy Policy</button> • <button data-legal="terms" class="underline hover:text-slate-300">Terms</button></div>
     <div class="mt-1">Independent creator community tool. YouTube, Google LLC ka trademark hai; ye site YouTube se affiliated nahi hai.</div>
   </footer>
   <button id="installBtn" class="hidden fixed right-3 z-30 px-3 py-2 rounded-full bg-red-600 hover:bg-red-500 text-white text-xs font-bold shadow-lg" style="bottom: calc(env(safe-area-inset-bottom, 0px) + 12px)">📲 App install karein</button>
@@ -819,6 +852,17 @@
         const badge = document.getElementById('dbModeBadge');
         badge.textContent = 'Live Cloud';
         badge.className = 'hidden xl:inline-block shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/35';
+
+        // Real-time Global Settings Listener (Admin Upload Cost 10/20/30/50 live sync)
+        fbDb.collection('settings').doc('global').onSnapshot(doc => {
+          if (doc.exists) {
+            const c = parseInt(doc.data().uploadCost, 10);
+            if (c > 0 && c !== state.uploadCost) {
+              state.uploadCost = c;
+              renderAll();
+            }
+          }
+        }, () => {});
 
         // Real-time Videos Listener (filters 24h expired automatically)
         fbDb.collection('videos').orderBy('uploadedAt', 'desc').onSnapshot(snap => {
@@ -1737,11 +1781,23 @@
 
     document.querySelectorAll('input[name="videoFormat"]').forEach(r => r.addEventListener('change', syncUploadFormatOptions));
 
-    document.querySelectorAll('.cost-preset-btn').forEach(btn => btn.addEventListener('click', () => {
-      state.uploadCost = parseInt(btn.dataset.setCost, 10) || 20;
+    document.querySelectorAll('.cost-preset-btn').forEach(btn => btn.addEventListener('click', async () => {
+      const user = getCurrentUser();
+      if (!isOwnerUser(user)) return;
+      const newCost = parseInt(btn.dataset.setCost, 10) || 20;
+      state.uploadCost = newCost;
       saveLocalState();
       renderAll();
-      showToast(`Upload cost ${state.uploadCost} Credits set ho gaya.`, 'success');
+      if (IS_FIREBASE_CONFIGURED && fbDb) {
+        try {
+          await fbDb.collection('settings').doc('global').set({ uploadCost: newCost, updatedAt: Date.now() }, { merge: true });
+          showToast(`Upload cost sabhi users ke liye ${newCost} Credits live set ho gaya!`, 'success');
+        } catch (err) {
+          showToast('Firestore mein save nahi hua — Firebase Rules mein settings allow karein.', 'error');
+        }
+      } else {
+        showToast(`Upload cost ${newCost} Credits set ho gaya.`, 'success');
+      }
     }));
 
     document.getElementById('closeModalBtn').addEventListener('click', closeWatchModal);
