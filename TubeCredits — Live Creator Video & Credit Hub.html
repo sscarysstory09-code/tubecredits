@@ -1,0 +1,2229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>TubeCredits — Live Creator Video &amp; Credit Hub</title>
+  <meta name="description" content="TubeCredits: creators ek dusre ki videos poori dekhkar credits kamate hain aur apni video promote karte hain. Free creator community hub." />
+  <meta property="og:title" content="TubeCredits — Creator Video &amp; Credit Hub" />
+  <meta property="og:description" content="Video dekho, credits kamao, apni video promote karo." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#020617" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="TubeCredits" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎬%3C/text%3E%3C/svg%3E" />
+  <meta name="claude:search" content="TubeCredits is a dark-themed creator hub where YouTubers list their video or Shorts links and earn credits by watching other creators' videos. It has a watch-and-earn feed, an upload form, a credits log and an admin panel. Similar to a YouTube watch-exchange or creator promotion board." />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <!-- Firebase Compat SDKs (Live Multi-User Auth + Firestore) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root { box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+    html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+    header.sticky { top: env(safe-area-inset-top, 0px); }
+    body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 40; background: rgba(2, 6, 23, 0.92); }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #0b0f19;
+      color: #f1f5f9;
+    }
+    .glass-card {
+      background: rgba(17, 24, 39, 0.86);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      backdrop-filter: blur(10px);
+    }
+    .nav-tab.active {
+      background: rgba(239, 68, 68, 0.16);
+      color: #f87171;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+    .type-pill.active {
+      background: #ef4444;
+      color: #ffffff;
+      border-color: #ef4444;
+    }
+    .cat-pill.active {
+      background: #1e293b;
+      color: #ffffff;
+      border-color: #64748b;
+    }
+    .video-aspect {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+    }
+    .video-aspect > *,
+    .shorts-aspect > * {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .shorts-aspect {
+      position: relative;
+      width: 100%;
+      max-width: 310px;
+      margin-left: auto;
+      margin-right: auto;
+      padding-top: min(177.77%, 520px);
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.45); }
+      50% { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
+    }
+    .claim-pulse {
+      animation: pulseGlow 1.6s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-red-500/30 selection:text-white">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-red-500 to-rose-600 flex items-center justify-center shadow-lg shadow-red-600/25 shrink-0">
+          <i data-lucide="play" class="w-5 h-5 text-white fill-white"></i>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="font-extrabold text-lg tracking-tight text-white">Tube<span class="text-red-400">Credits</span></span>
+          <span id="roleHeaderBadge" class="hidden sm:inline-block text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-200 border border-purple-400/40">Owner</span>
+          <span id="dbModeBadge" class="hidden xl:inline-block shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">Preview Mode</span>
+        </div>
+      </div>
+
+      <!-- Desktop Tabs -->
+      <nav class="hidden md:flex items-center gap-1.5" aria-label="Main navigation">
+        <button data-tab="feed" class="nav-tab active px-2.5 py-2 rounded-lg text-xs lg:text-sm font-semibold whitespace-nowrap border border-transparent text-slate-300 hover:text-white hover:bg-slate-800/70 transition flex items-center gap-2">
+          <i data-lucide="tv" class="w-4 h-4"></i> Watch &amp; Earn
+        </button>
+        <button data-tab="upload" class="nav-tab px-2.5 py-2 rounded-lg text-xs lg:text-sm font-semibold whitespace-nowrap border border-transparent text-slate-300 hover:text-white hover:bg-slate-800/70 transition flex items-center gap-2">
+          <i data-lucide="upload-cloud" class="w-4 h-4"></i> Upload Link
+        </button>
+        <button data-tab="myvideos" class="nav-tab px-2.5 py-2 rounded-lg text-xs lg:text-sm font-semibold whitespace-nowrap border border-transparent text-slate-300 hover:text-white hover:bg-slate-800/70 transition flex items-center gap-2">
+          <i data-lucide="film" class="w-4 h-4"></i> My Videos
+        </button>
+        <button data-tab="history" class="nav-tab px-2.5 py-2 rounded-lg text-xs lg:text-sm font-semibold whitespace-nowrap border border-transparent text-slate-300 hover:text-white hover:bg-slate-800/70 transition flex items-center gap-2">
+          <i data-lucide="history" class="w-4 h-4"></i> Credits Log
+        </button>
+        <button data-tab="leaderboard" class="nav-tab px-2.5 py-2 rounded-lg text-xs lg:text-sm font-semibold whitespace-nowrap border border-transparent text-amber-300 hover:text-white hover:bg-amber-500/15 transition flex items-center gap-2">
+          <i data-lucide="trophy" class="w-4 h-4 text-amber-400"></i> Top 10
+        </button>
+        <button id="adminNavDesktop" data-tab="admin" class="nav-tab hidden px-2.5 py-2 rounded-lg text-xs lg:text-sm font-semibold whitespace-nowrap border border-transparent text-purple-300 hover:text-white hover:bg-purple-500/20 transition flex items-center gap-2">
+          <i data-lucide="crown" class="w-4 h-4 text-amber-400"></i> Admin Panel
+        </button>
+      </nav>
+
+      <!-- Account & Wallet Controls -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="walletBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 hover:bg-amber-500/25 transition" title="View Credits History">
+          <i data-lucide="coins" class="w-4 h-4 text-amber-400"></i>
+          <span id="creditBalance" class="font-bold text-sm tabular-nums">∞</span>
+          <span id="creditBalanceUnit" class="text-xs text-amber-200/80 hidden sm:inline">Unlimited</span>
+        </button>
+
+        <button id="accountBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-white transition" title="Account / Login">
+          <i data-lucide="user-circle" class="w-4 h-4 text-sky-400"></i>
+          <span id="accountBtnName" class="max-w-[96px] truncate">Techgrower Hub</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Tab Strip -->
+    <div class="md:hidden border-t border-slate-800/70 px-2 py-1.5 flex items-center justify-around gap-1 bg-slate-950/95">
+      <button data-tab="feed" class="nav-tab active flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold border border-transparent text-slate-300 flex flex-col items-center gap-1">
+        <i data-lucide="tv" class="w-4 h-4"></i> Watch
+      </button>
+      <button data-tab="upload" class="nav-tab flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold border border-transparent text-slate-300 flex flex-col items-center gap-1">
+        <i data-lucide="upload-cloud" class="w-4 h-4"></i> Upload
+      </button>
+      <button data-tab="myvideos" class="nav-tab flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold border border-transparent text-slate-300 flex flex-col items-center gap-1">
+        <i data-lucide="film" class="w-4 h-4"></i> My Videos
+      </button>
+      <button data-tab="history" class="nav-tab flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold border border-transparent text-slate-300 flex flex-col items-center gap-1">
+        <i data-lucide="history" class="w-4 h-4"></i> History
+      </button>
+      <button data-tab="leaderboard" class="nav-tab flex-1 py-1.5 px-1.5 rounded-lg text-xs font-semibold border border-transparent text-amber-300 flex flex-col items-center gap-1">
+        <i data-lucide="trophy" class="w-4 h-4 text-amber-400"></i> Top 10
+      </button>
+      <button id="adminNavMobile" data-tab="admin" class="nav-tab hidden flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold border border-transparent text-purple-300 flex flex-col items-center gap-1">
+        <i data-lucide="crown" class="w-4 h-4 text-amber-400"></i> Admin
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Firebase Setup Banner (Auto-hides once real firebaseConfig is pasted) -->
+    <div id="firebaseSetupBanner" class="rounded-xl border border-sky-500/35 bg-sky-500/10 px-4 py-3 flex items-start justify-between gap-3 text-xs sm:text-sm text-sky-100">
+      <div class="flex items-start gap-2.5">
+        <i data-lucide="database" class="w-4 h-4 text-sky-400 shrink-0 mt-0.5"></i>
+        <p>
+          <strong class="text-sky-300">Firebase-Ready File:</strong> Is file ko download karke code mein <code class="px-1.5 py-0.5 rounded bg-slate-900 text-amber-300 text-xs">FIREBASE_CONFIG</code> ke andar apna Firebase config paste karein aur hosting (GitHub Pages ya Netlify) par upload kar dein — live multi-user Google Login aur Firestore database apne-aap ON ho jayega.
+        </p>
+      </div>
+      <button id="dismissFbBannerBtn" class="text-sky-300/70 hover:text-sky-200 p-1 rounded-lg shrink-0" aria-label="Dismiss banner">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <!-- VIEW 1: WATCH & EARN FEED -->
+    <section id="view-feed" class="space-y-5">
+      <!-- Stats Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="glass-card rounded-xl p-4">
+          <div class="text-xs text-slate-400 font-medium">Available Credits</div>
+          <div id="statCredits" class="text-2xl font-extrabold text-amber-400 mt-1 tabular-nums">∞ Unlimited</div>
+          <div id="statUploadCostSub" class="text-xs text-slate-500 mt-0.5">Owner perk: Free uploads (0 Cr)</div>
+        </div>
+        <div class="glass-card rounded-xl p-4">
+          <div class="text-xs text-slate-400 font-medium">Full Videos Watched</div>
+          <div id="statWatched" class="text-2xl font-extrabold text-emerald-400 mt-1 tabular-nums">0</div>
+          <div id="statShortsProgress" class="text-xs text-amber-300/90 mt-0.5 font-medium">Shorts Meter: 0 / 3 (+1 Cr)</div>
+        </div>
+        <div class="glass-card rounded-xl p-4">
+          <div class="text-xs text-slate-400 font-medium">Live Videos (24h)</div>
+          <div id="statTotalVideos" class="text-2xl font-extrabold text-sky-400 mt-1 tabular-nums">0</div>
+          <div id="statTypeSplit" class="text-xs text-slate-500 mt-0.5">0 Shorts • 0 Long Videos</div>
+        </div>
+        <div class="glass-card rounded-xl p-4 flex flex-col justify-between">
+          <div class="text-xs text-slate-400 font-medium">Apna Video Upload Karein</div>
+          <button id="quickUploadBtn" class="mt-2 w-full py-2 px-3 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i> <span id="quickUploadLabel">Upload Video (Free)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Official Community Card (Instagram & Telegram) -->
+      <div class="rounded-2xl p-[1px] bg-gradient-to-r from-pink-500/40 via-purple-500/35 to-sky-500/40 shadow-lg shadow-purple-950/20">
+        <div class="rounded-2xl bg-slate-900/95 backdrop-blur-md p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-slate-800/90 border border-slate-700/80 flex items-center justify-center shrink-0">
+              <i data-lucide="badge-check" class="w-5 h-5 text-sky-400"></i>
+            </div>
+            <div class="min-w-0">
+              <h2 class="text-sm sm:text-base font-bold text-white leading-tight">TubeCredits Official Community</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Updates aur creators support ke liye join karein</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:flex items-center gap-2.5 shrink-0">
+            <a href="https://www.instagram.com/tubecredits?jplx=MWVvbng3aTk3eWJ3dw==" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 via-pink-600 to-purple-600 hover:brightness-110 text-white text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 shadow-md shadow-pink-600/20">
+              <i data-lucide="instagram" class="w-4 h-4 shrink-0"></i>
+              <span class="truncate">Follow Instagram</span>
+            </a>
+            <a href="https://t.me/+dYVo_Mn0R2xiYmJl" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2.5 rounded-xl bg-[#229ED9] hover:bg-[#1e8ec4] text-white text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 shadow-md shadow-sky-500/20">
+              <i data-lucide="send" class="w-4 h-4 shrink-0"></i>
+              <span class="truncate">Join Telegram</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Format Tabs (All / Shorts / Long Full Video) + Search -->
+      <div class="glass-card rounded-2xl p-3.5 space-y-3">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <div id="typePills" class="flex items-center gap-2 overflow-x-auto">
+            <button data-type="all" class="type-pill active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border border-slate-700 text-slate-300 whitespace-nowrap transition flex items-center gap-1.5">
+              <i data-lucide="layers" class="w-4 h-4"></i> Sabhi Videos
+            </button>
+            <button data-type="short" class="type-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border border-slate-700 text-slate-300 hover:border-slate-500 whitespace-nowrap transition flex items-center gap-1.5">
+              <i data-lucide="zap" class="w-4 h-4"></i> Short Videos (Shorts)
+            </button>
+            <button data-type="long" class="type-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border border-slate-700 text-slate-300 hover:border-slate-500 whitespace-nowrap transition flex items-center gap-1.5">
+              <i data-lucide="clapperboard" class="w-4 h-4"></i> Long / Full Videos
+            </button>
+          </div>
+
+          <div class="relative sm:w-64 shrink-0">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="searchInput" type="text" placeholder="Search video ya channel..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-900 border border-slate-700/80 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-red-500 transition" />
+          </div>
+        </div>
+
+        <div id="categoryPills" class="flex items-center gap-2 overflow-x-auto pt-1 border-t border-slate-800/70">
+          <button data-cat="All" class="cat-pill active px-3 py-1 rounded-full text-xs font-semibold border border-slate-700 text-slate-300 whitespace-nowrap transition">All Categories</button>
+          <button data-cat="Horror & Stories" class="cat-pill px-3 py-1 rounded-full text-xs font-semibold border border-slate-700 text-slate-300 hover:border-slate-500 whitespace-nowrap transition">Horror &amp; Stories</button>
+          <button data-cat="Gaming" class="cat-pill px-3 py-1 rounded-full text-xs font-semibold border border-slate-700 text-slate-300 hover:border-slate-500 whitespace-nowrap transition">Gaming</button>
+          <button data-cat="Tech" class="cat-pill px-3 py-1 rounded-full text-xs font-semibold border border-slate-700 text-slate-300 hover:border-slate-500 whitespace-nowrap transition">Tech</button>
+          <button data-cat="Education" class="cat-pill px-3 py-1 rounded-full text-xs font-semibold border border-slate-700 text-slate-300 hover:border-slate-500 whitespace-nowrap transition">Education</button>
+          <button data-cat="Vlogs" class="cat-pill px-3 py-1 rounded-full text-xs font-semibold border border-slate-700 text-slate-300 hover:border-slate-500 whitespace-nowrap transition">Vlogs</button>
+        </div>
+      </div>
+
+      <!-- Videos Grid -->
+      <div id="videoGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- VIEW 2: UPLOAD VIDEO LINK -->
+    <section id="view-upload" class="hidden max-w-2xl mx-auto">
+      <div class="glass-card rounded-2xl p-6 sm:p-7 space-y-6">
+        <div class="flex items-start justify-between gap-4 border-b border-slate-800 pb-4">
+          <div>
+            <h1 class="text-xl font-bold text-white">Apna YouTube Video Link Upload Karein</h1>
+            <p class="text-sm text-slate-400 mt-1">Video list karne ke liye <span id="uploadCostInline" class="text-amber-400 font-semibold">0 Credits (Owner Free)</span> lagte hain. Creator ki har video <strong>24 hours</strong> tak live rahegi, phir apne-aap remove ho jayegi. Admin ki videos permanent rehti hain.</p>
+          </div>
+          <div class="px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold shrink-0">
+            Balance: <span id="uploadBalanceLabel">∞ Unlimited</span>
+          </div>
+        </div>
+
+        <form id="uploadForm" class="space-y-4">
+          <div>
+            <span class="block text-sm font-medium text-slate-200 mb-2">Video Format Chunein *</span>
+            <div class="grid grid-cols-2 gap-3">
+              <label class="cursor-pointer">
+                <input type="radio" name="videoFormat" value="short" class="peer sr-only" />
+                <div class="rounded-xl border border-slate-700 bg-slate-900 p-3.5 peer-checked:border-red-500 peer-checked:bg-red-500/10 transition">
+                  <div class="flex items-center gap-2 font-bold text-sm text-white">
+                    <i data-lucide="zap" class="w-4 h-4 text-amber-400"></i> Short Video (Shorts)
+                  </div>
+                  <p id="shortRewardHint" class="text-xs text-slate-400 mt-1">Up to 60s • 1 Short = +1 Credit (Owner Extra!)</p>
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="videoFormat" value="long" checked class="peer sr-only" />
+                <div class="rounded-xl border border-slate-700 bg-slate-900 p-3.5 peer-checked:border-red-500 peer-checked:bg-red-500/10 transition">
+                  <div class="flex items-center gap-2 font-bold text-sm text-white">
+                    <i data-lucide="clapperboard" class="w-4 h-4 text-sky-400"></i> Long / Full Video
+                  </div>
+                  <p id="longRewardHint" class="text-xs text-slate-400 mt-1">Over 60s • har ~2 min ka credit (Owner x1.5, max +6)</p>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label for="ytUrl" class="block text-sm font-medium text-slate-200 mb-1.5">YouTube Video Link *</label>
+            <input id="ytUrl" type="url" required placeholder="https://www.youtube.com/watch?v=... ya https://youtube.com/shorts/..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-red-500 transition" />
+            <p id="urlPreviewHint" class="text-xs text-slate-400 mt-1.5">Standard Long Videos aur YouTube Shorts links dono supported hain.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="ytTitle" class="block text-sm font-medium text-slate-200 mb-1.5">Video Title *</label>
+              <input id="ytTitle" type="text" required maxlength="90" placeholder="Jaise: Raat Ka Rahasya - Full Episode" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-red-500 transition" />
+            </div>
+            <div>
+              <label for="ytChannel" class="block text-sm font-medium text-slate-200 mb-1.5">Channel Name *</label>
+              <input id="ytChannel" type="text" required maxlength="40" placeholder="Jaise: @TechgrowerHub" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-red-500 transition" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label for="ytCategory" class="block text-sm font-medium text-slate-200 mb-1.5">Category</label>
+              <select id="ytCategory" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-red-500">
+                <option value="Horror & Stories">Horror &amp; Stories</option>
+                <option value="Gaming">Gaming</option>
+                <option value="Tech">Tech</option>
+                <option value="Education">Education</option>
+                <option value="Vlogs">Vlogs</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-200 mb-1.5">Detected Video Length *</label>
+              <div id="durationDetectBox" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span id="detectStatusDot" class="w-2 h-2 rounded-full bg-slate-500 shrink-0"></span>
+                  <span id="detectedDurationLabel" class="font-mono font-bold text-slate-300 truncate">Link dalein...</span>
+                </div>
+                <button id="retryDetectBtn" type="button" class="hidden text-[11px] font-semibold text-sky-400 hover:text-sky-300 shrink-0">Re-detect</button>
+              </div>
+              <div id="manualDurationWrap" class="hidden mt-1.5 flex items-center gap-1.5">
+                <input id="manualMin" type="number" min="0" max="180" placeholder="Min" class="w-1/2 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-red-500" />
+                <input id="manualSec" type="number" min="0" max="59" placeholder="Sec" class="w-1/2 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-red-500" />
+              </div>
+              <input id="ytDuration" type="hidden" value="0" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-200 mb-1.5">Viewer Reward</label>
+              <div id="computedRewardBox" class="w-full px-3.5 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/35 text-sm font-bold text-amber-300 flex items-center justify-between">
+                <span id="computedRewardText">Length detect hone par dikhega</span>
+                <span id="ownerBonusTag" class="text-[10px] px-1.5 py-0.5 rounded bg-purple-600 text-white">Owner Extra</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="ownerPinOption" class="rounded-xl bg-purple-500/10 border border-purple-500/30 p-3.5 flex items-center justify-between gap-3">
+            <label for="ytPinned" class="flex items-center gap-2.5 cursor-pointer text-xs sm:text-sm text-purple-100">
+              <input id="ytPinned" type="checkbox" checked class="w-4 h-4 rounded accent-purple-500" />
+              <span><strong class="text-purple-300">Owner Perk:</strong> Is video ko feed mein sabse upar <strong>Featured / Pinned</strong> rakhein aur extra viewer credits dein</span>
+            </label>
+          </div>
+
+          <div id="uploadCostBox" class="rounded-xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div class="text-sm">
+              <div class="text-slate-300">Listing Cost: <strong id="uploadCostStrong" class="text-white">0 Credits (Owner Unlimited)</strong></div>
+              <div id="uploadEligibilityText" class="text-xs text-purple-300 mt-0.5">Owner account active hai — aap free mein upload kar sakte hain.</div>
+            </div>
+            <button id="submitUploadBtn" type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-semibold text-sm transition flex items-center justify-center gap-2">
+              <i data-lucide="rocket" class="w-4 h-4"></i> <span id="submitUploadLabel">Publish Video (Owner Free)</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- VIEW 3: MY VIDEOS -->
+    <section id="view-myvideos" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-bold text-white">Mere Uploaded Videos</h2>
+          <p class="text-sm text-slate-400">Jo YouTube links aapne is account se upload kiye hain (24h auto-expiry).</p>
+        </div>
+        <button id="myVideosUploadBtn" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-semibold transition flex items-center gap-1.5">
+          <i data-lucide="plus" class="w-4 h-4"></i> New Upload
+        </button>
+      </div>
+      <div id="myVideosList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- VIEW 4: CREDIT HISTORY -->
+    <section id="view-history" class="hidden max-w-3xl mx-auto space-y-4">
+      <div>
+        <h2 class="text-xl font-bold text-white">Credits Transaction History</h2>
+        <p class="text-sm text-slate-400">Puri video dekhkar kamaye aur upload mein kharch kiye credits ka hisaab.</p>
+      </div>
+      <div id="historyList" class="glass-card rounded-2xl divide-y divide-slate-800/80 overflow-hidden"></div>
+    </section>
+
+    <!-- VIEW 4B: WEEKLY TOP 10 MEMBERS -->
+    <section id="view-leaderboard" class="hidden max-w-3xl mx-auto space-y-5">
+      <div class="rounded-2xl p-[1px] bg-gradient-to-r from-amber-400/55 via-red-500/45 to-sky-400/55 shadow-xl shadow-amber-950/20">
+        <div class="rounded-2xl bg-slate-900/95 backdrop-blur-md p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-bold">
+                <i data-lucide="trophy" class="w-3.5 h-3.5 text-amber-400"></i> Weekly Top 10 Members Report
+              </div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-white">Top 10 Active Creators (This Week)</h2>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Yahan har hafte un <strong class="text-white">Top 10 members</strong> ki ranking dikhti hai jinhone sabse zyada videos poori watch ki hain.
+              </p>
+            </div>
+            <span id="leaderboardWeekBadge" class="self-start shrink-0 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-[11px] font-mono font-bold text-slate-300">Week</span>
+          </div>
+
+          <div class="rounded-xl bg-gradient-to-r from-sky-500/15 via-purple-500/15 to-amber-500/15 border border-sky-400/35 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center shrink-0 mt-0.5">
+                <i data-lucide="megaphone" class="w-4 h-4 text-amber-300"></i>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-100 leading-snug">
+                <strong class="text-amber-300">#1 Rank Reward:</strong> Jo member is hafte <strong class="text-white">1st position</strong> par rahega, uske YouTube channel ka <strong class="text-sky-300">promotion hamare Telegram Group par alag se</strong> kiya jaayega!
+              </p>
+            </div>
+            <a href="https://t.me/+dYVo_Mn0R2xiYmJl" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-[#229ED9] hover:bg-[#1e8ec4] text-white text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 shrink-0 shadow-md shadow-sky-500/25">
+              <i data-lucide="send" class="w-4 h-4"></i> Join Telegram Group
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between gap-2 bg-slate-950/50">
+          <span class="text-xs sm:text-sm font-bold text-white flex items-center gap-2">
+            <i data-lucide="award" class="w-4 h-4 text-amber-400"></i> Weekly Watch Leaderboard
+          </span>
+          <span class="text-[11px] text-slate-400">Har Monday reset hota hai</span>
+        </div>
+        <div id="leaderboardList" class="divide-y divide-slate-800/80"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: OWNER / ADMIN PANEL -->
+    <section id="view-admin" class="hidden space-y-5">
+      <div class="rounded-2xl bg-gradient-to-r from-purple-900/50 via-slate-900 to-indigo-900/40 border border-purple-500/35 p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-purple-500/20 border border-purple-400/40 text-purple-200 text-xs font-bold">
+            <i data-lucide="crown" class="w-3.5 h-3.5 text-amber-400"></i> Site Owner Controls
+          </div>
+          <h2 class="text-xl font-extrabold text-white">Owner &amp; Admin Dashboard</h2>
+          <p class="text-xs sm:text-sm text-slate-300">Locked Admin Gmail: <strong class="text-purple-200">techgrowerhub@gmail.com</strong> (Techgrower Hub). Sirf is Gmail ke paas <strong>Unlimited Credits (∞)</strong> aur Admin controls hain.</p>
+        </div>
+        <button id="openSwitchAccountFromAdmin" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-slate-200 transition shrink-0">
+          Account / Switch Login
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="glass-card rounded-2xl p-5 space-y-4">
+          <h3 class="font-bold text-white flex items-center gap-2">
+            <i data-lucide="sliders" class="w-4 h-4 text-purple-400"></i> Upload Cost (Normal Users)
+          </h3>
+          <div class="flex flex-wrap items-center gap-2">
+            <button data-set-cost="10" class="cost-preset-btn px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white transition">10 Credits</button>
+            <button data-set-cost="20" class="cost-preset-btn px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white transition">20 Credits</button>
+            <button data-set-cost="30" class="cost-preset-btn px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white transition">30 Credits</button>
+            <button data-set-cost="50" class="cost-preset-btn px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white transition">50 Credits</button>
+          </div>
+          <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3 text-xs space-y-1 text-slate-300">
+            <div>Normal Short Video: <strong class="text-white">3 Shorts = +1 Cr</strong> | Owner Short: <strong class="text-amber-300">1 Short = +1 Cr</strong></div>
+            <div>Long Video (60s+): <strong class="text-white">har ~2 min = +1 Cr, max +4</strong> | Owner: <strong class="text-amber-300">x1.5, max +6</strong></div>
+            <div>Auto-Expiry Rule: <strong class="text-rose-300">Creator videos 24 hours ke baad auto-remove, Admin videos permanent</strong></div>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-white flex items-center gap-2">
+              <i data-lucide="users" class="w-4 h-4 text-sky-400"></i> Registered Creators
+            </h3>
+            <span id="adminUserCount" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">1 User</span>
+          </div>
+          <div id="adminUsersList" class="space-y-2 max-h-44 overflow-y-auto"></div>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-3">
+          <div>
+            <h3 class="font-bold text-white text-sm sm:text-base">Video Moderation &amp; Pinning</h3>
+            <p class="text-xs text-slate-400">Kisi bhi video ko top par pin karein ya remove karein.</p>
+          </div>
+          <span id="adminVideoCount" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">0 Videos</span>
+        </div>
+        <div id="adminModerationList" class="divide-y divide-slate-800/80"></div>
+      </div>
+    </section>
+  </main>
+  <footer class="max-w-6xl mx-auto px-4 py-6 text-center text-[11px] text-slate-500 space-y-2.5">
+    <div class="flex items-center justify-center gap-2.5">
+      <a href="https://www.instagram.com/tubecredits?jplx=MWVvbng3aTk3eWJ3dw==" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-pink-500/15 hover:bg-pink-500/25 border border-pink-500/30 text-pink-300 text-xs font-semibold transition">
+        <i data-lucide="instagram" class="w-3.5 h-3.5"></i> Instagram
+      </a>
+      <a href="https://t.me/+dYVo_Mn0R2xiYmJl" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 text-xs font-semibold transition">
+        <i data-lucide="send" class="w-3.5 h-3.5"></i> Telegram Group
+      </a>
+    </div>
+    <div><button data-legal="privacy" class="underline hover:text-slate-300">Privacy Policy</button> • <button data-legal="terms" class="underline hover:text-slate-300">Terms</button></div>
+    <div class="mt-1">Independent creator community tool. YouTube, Google LLC ka trademark hai; ye site YouTube se affiliated nahi hai.</div>
+  </footer>
+  <button id="installBtn" class="hidden fixed right-3 z-30 px-3 py-2 rounded-full bg-red-600 hover:bg-red-500 text-white text-xs font-bold shadow-lg" style="bottom: calc(env(safe-area-inset-bottom, 0px) + 12px)">📲 App install karein</button>
+  <dialog id="legalDlg" class="rounded-2xl bg-slate-900 text-slate-200 border border-slate-700 p-5 max-w-md w-[92vw]">
+    <h3 id="legalTitle" class="font-bold text-white mb-2"></h3>
+    <p id="legalBody" class="text-xs leading-relaxed"></p>
+    <button id="legalClose" class="mt-4 px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold">Band karein</button>
+  </dialog>
+
+  <!-- WATCH VIDEO MODAL -->
+  <div id="watchModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-sm">
+    <div class="glass-card w-full max-w-3xl rounded-2xl overflow-hidden shadow-2xl border border-slate-700/80 flex flex-col max-h-[92vh]">
+      <div class="px-4 sm:px-5 py-3.5 border-b border-slate-800 flex items-center justify-between gap-3 bg-slate-950/70">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span id="modalFormatBadge" class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px] font-bold uppercase">Long Video</span>
+            <h3 id="modalTitle" class="font-bold text-white text-sm sm:text-base truncate">Video Title</h3>
+          </div>
+          <p id="modalChannel" class="text-xs text-slate-400 truncate mt-0.5">@Channel</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="modalRewardBadge" class="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-xs font-bold">+6 Credits</span>
+          <button id="closeModalBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition" aria-label="Close player">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-y-auto p-4 sm:p-5 space-y-4">
+        <div id="watchPlayerContainer" class="video-aspect rounded-xl overflow-hidden bg-black border border-slate-800">
+          <div id="ytWatchPlayerMount"></div>
+        </div>
+        <a id="modalSubLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-red-600/15 border border-red-500/30 text-red-300 hover:bg-red-600/25 text-xs font-bold">▶ Channel subscribe karein</a>
+
+        <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+            <div class="flex items-center gap-2">
+              <span id="timerStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+              <span id="timerStatusText" class="font-semibold text-slate-200">YouTube player par Play dabayein — play hote hi timer chalega.</span>
+            </div>
+            <div class="font-mono font-bold text-white">
+              <span id="watchedSecs">0:00</span> / <span id="requiredSecs">2:00</span>
+            </div>
+          </div>
+
+          <div class="w-full h-3 rounded-full bg-slate-800 overflow-hidden">
+            <div id="watchProgressBar" class="h-full bg-gradient-to-r from-red-500 via-amber-400 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button id="toggleTimerBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition flex items-center gap-1.5">
+              <i data-lucide="play" class="w-3.5 h-3.5"></i> Resume Timer
+            </button>
+
+            <button id="claimCreditBtn" disabled class="px-4 py-2 rounded-xl bg-slate-700 text-slate-400 text-xs sm:text-sm font-bold cursor-not-allowed transition flex items-center gap-1.5">
+              <i data-lucide="lock" class="w-4 h-4"></i> Puri Video Dekhne Par Credits Milenge
+            </button>
+          </div>
+          <p class="text-[11px] text-amber-300/90 flex items-center gap-1.5">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5 shrink-0"></i>
+            Strict Rule: Video 100% puri dekhne par hi credits unlock honge. Tab switch karne ya video pause karne par timer ruk jayega.
+          </p>
+        </div>
+
+        <div class="rounded-xl bg-slate-900/60 border border-slate-800/80 p-3.5 space-y-2">
+          <label for="feedbackInput" class="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+            <i data-lucide="message-square" class="w-3.5 h-3.5 text-sky-400"></i> Optional Creator Feedback
+          </label>
+          <select id="ratingInput" class="w-full mb-2 px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-white"><option value="0">Rating dein (optional)</option><option value="5">★★★★★ Zabardast</option><option value="4">★★★★ Acchi</option><option value="3">★★★ Theek-thaak</option><option value="2">★★ Kamzor</option><option value="1">★ Bekaar</option></select>
+          <input id="feedbackInput" type="text" maxlength="120" placeholder="Creator ko video ke baare mein genuine feedback dein..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOGIN / SIGNUP MODAL -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="glass-card w-full max-w-md rounded-2xl overflow-hidden shadow-2xl border border-slate-700/80">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-950/80">
+        <h3 class="font-bold text-white text-base">Account &amp; Gmail Login</h3>
+        <button id="closeAuthModalBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition" aria-label="Close login modal">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div id="currentUserBox" class="rounded-xl bg-slate-900 border border-slate-800 p-3.5 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-xs text-slate-400">Currently Logged In</div>
+            <div id="authCurrentName" class="font-bold text-white text-sm truncate">Techgrower Hub</div>
+            <div id="authCurrentRole" class="text-xs text-purple-300">Site Owner • ∞ Unlimited Credits</div>
+          </div>
+          <button id="logoutBtn" class="px-3 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-xs font-semibold text-red-300 transition shrink-0">
+            Logout
+          </button>
+        </div>
+
+        <!-- Google Sign-In Button (Active in Live Firebase Mode) -->
+        <button id="googleSignInBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-sm transition flex items-center justify-center gap-2 shadow">
+          <i data-lucide="chrome" class="w-4 h-4 text-red-600"></i> Continue with Google (Gmail)
+        </button>
+
+        <div class="flex items-center gap-3 text-[11px] text-slate-500">
+          <div class="flex-1 h-px bg-slate-800"></div>
+          <span>OR EMAIL &amp; PASSWORD</span>
+          <div class="flex-1 h-px bg-slate-800"></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-800">
+          <button data-auth-tab="login" class="auth-tab-btn active py-1.5 rounded-lg text-xs font-bold bg-red-600 text-white transition">Gmail Login</button>
+          <button data-auth-tab="signup" class="auth-tab-btn py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">New Account</button>
+        </div>
+
+        <form id="creatorLoginForm" class="space-y-3">
+          <input id="loginEmail" type="email" required placeholder="Gmail address (e.g. you@gmail.com)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-red-500" />
+          <input id="loginPassword" type="password" required placeholder="Password" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-red-500" />
+          <button type="button" id="forgotBtn" class="text-xs text-sky-400 hover:text-sky-300 underline">Password bhool gaye?</button>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-sm transition">Login</button>
+        </form>
+
+        <form id="creatorSignupForm" class="hidden space-y-3">
+          <p class="text-xs text-slate-400">Naye YouTubers ko shuruat mein <strong>0 Credits</strong> milte hain — videos full dekhkar credits kamayein.</p>
+          <input id="signupName" type="text" required placeholder="Aapka Naam (e.g. Rahul Verma)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-red-500" />
+          <input id="signupChannel" type="text" required placeholder="YouTube Channel (@rahulvlogs)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-red-500" />
+          <input id="signupEmail" type="email" required placeholder="Gmail address" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-red-500" />
+          <input id="signupPassword" type="password" required minlength="6" placeholder="Password (min 6 chars)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-red-500" />
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-sm transition">Create Creator Account</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden YouTube Duration Detector Probe -->
+  <div aria-hidden="true" class="fixed -left-[9999px] -top-[9999px] w-1 h-1 overflow-hidden opacity-0 pointer-events-none">
+    <div id="ytDurationProbe"></div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // STEP 1: APNA FIREBASE CONFIG YAHAN PASTE KAREIN (Firebase Console -> Web App)
+    // Jab tak aap apna config paste nahi karte, app Local Preview Mode mein chalegi.
+    // =========================================================================
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBf1cbySxw1-aBP4uj-V11TLpTGGYL8StU",
+      authDomain: "tubecreadits.firebaseapp.com",
+      projectId: "tubecreadits",
+      storageBucket: "tubecreadits.firebasestorage.app",
+      messagingSenderId: "855492638596",
+      appId: "1:855492638596:web:67695010086f6be8d4cfd1"
+    };
+
+    const ADMIN_EMAIL = 'techgrowerhub@gmail.com';
+    const STORAGE_KEY = 'tubecredits_live_preview_v1';
+    const VIDEO_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours auto-expiry
+    const SHORTS_PER_CREDIT = 3;
+
+    const REWARD_RULES = {
+      owner: { short: 1, long: 6 },   // Owner videos: 1 Short = +1 Cr, 1 Long = +6 Cr
+      creator: { short: 0, long: 4 }  // Normal videos: 3 Shorts = +1 Cr, 1 Long = +4 Cr
+    };
+
+    const IS_FIREBASE_CONFIGURED = Boolean(
+      FIREBASE_CONFIG.apiKey &&
+      !FIREBASE_CONFIG.apiKey.includes('PASTE_YOUR') &&
+      FIREBASE_CONFIG.projectId &&
+      !FIREBASE_CONFIG.projectId.includes('PASTE_YOUR') &&
+      window.firebase
+    );
+
+    let fbAuth = null;
+    let fbDb = null;
+
+    // YouTube IFrame API Loader
+    let ytApiReady = false;
+    let ytApiCallbacks = [];
+    let probePlayer = null;
+    let watchPlayer = null;
+    let detectTimeout = null;
+    let detectedDurationSecs = 0;
+
+    window.onYouTubeIframeAPIReady = function () {
+      ytApiReady = true;
+      const cbs = ytApiCallbacks.slice();
+      ytApiCallbacks = [];
+      cbs.forEach(fn => { try { fn(); } catch (e) {} });
+    };
+
+    (function loadYouTubeApi() {
+      if (window.YT && window.YT.Player) {
+        ytApiReady = true;
+        return;
+      }
+      const tag = document.createElement('script');
+      tag.src = 'https://www.youtube.com/iframe_api';
+      tag.async = true;
+      document.head.appendChild(tag);
+    })();
+
+    function whenYtApiReady(fn) {
+      if (ytApiReady && window.YT && window.YT.Player) fn();
+      else ytApiCallbacks.push(fn);
+    }
+
+    // App State
+    function getDefaultState() {
+      return {
+        uploadCost: 20,
+        currentUserId: IS_FIREBASE_CONFIGURED ? null : 'owner_main',
+        users: IS_FIREBASE_CONFIGURED ? [] : [
+          {
+            id: 'owner_main',
+            name: 'Techgrower Hub',
+            channel: '@TechgrowerHub',
+            email: ADMIN_EMAIL,
+            password: '',
+            role: 'owner',
+            credits: 0,
+            shortsProgress: 0,
+            watchedIds: [],
+            history: [
+              {
+                id: 'tx_init_owner',
+                type: 'earn',
+                amount: '∞',
+                label: 'Admin Active: techgrowerhub@gmail.com (Unlimited Credits)',
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+              }
+            ]
+          }
+        ],
+        videos: []
+      };
+    }
+
+    function loadLocalState() {
+      if (IS_FIREBASE_CONFIGURED) return getDefaultState();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.users) || !Array.isArray(parsed.videos)) return getDefaultState();
+        const now = Date.now();
+        parsed.users.forEach(u => { if (typeof u.shortsProgress !== 'number') u.shortsProgress = 0; });
+        parsed.videos = parsed.videos
+          .map(v => normalizeVideo({ ...v, uploadedAt: v.uploadedAt || now, expiresAt: v.expiresAt || ((v.uploadedAt || now) + VIDEO_TTL_MS) }))
+          .filter(v => v.isOwnerVideo || v.expiresAt > now);
+        return parsed;
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    function saveLocalState() {
+      if (IS_FIREBASE_CONFIGURED) return;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    let state = loadLocalState();
+    let leaderboardEntries = [];
+    let currentTab = 'feed';
+
+    function getCurrentWeekKey() {
+      const d = new Date();
+      const tmp = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+      const dayNum = tmp.getUTCDay() || 7;
+      tmp.setUTCDate(tmp.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(tmp.getUTCFullYear(), 0, 1));
+      const weekNo = Math.ceil((((tmp - yearStart) / 86400000) + 1) / 7);
+      return `${tmp.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+    }
+    let selectedType = 'all';
+    let selectedCategory = 'All';
+    let searchQuery = '';
+
+    // Watch session state
+    let activeVideo = null;
+    let watchSeconds = 0;
+    let watchInterval = null;
+    let isTimerPaused = true;
+    let isClaimReady = false;
+
+    function getCurrentUser() {
+      if (!state.currentUserId) return null;
+      return state.users.find(u => u.id === state.currentUserId) || null;
+    }
+
+    function isOwnerUser(user) {
+      return Boolean(user && user.email && user.email.toLowerCase() === ADMIN_EMAIL && user.verified !== false);
+    }
+
+    function extractYouTubeId(url) {
+      if (!url) return null;
+      const patterns = [
+        /(?:youtube\.com\/watch\?v=)([a-zA-Z0-9_-]{11})/,
+        /(?:youtu\.be\/)([a-zA-Z0-9_-]{11})/,
+        /(?:youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/,
+        /(?:youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/
+      ];
+      for (const p of patterns) {
+        const m = url.trim().match(p);
+        if (m && m[1]) return m[1];
+      }
+      return null;
+    }
+
+    function formatDuration(secs) {
+      const m = Math.floor(secs / 60);
+      const s = secs % 60;
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    function formatTimeRemaining(expiresAt) {
+      const diff = Math.max(0, (expiresAt || 0) - Date.now());
+      if (diff <= 0) return 'Expired';
+      const totalMins = Math.floor(diff / 60000);
+      const hrs = Math.floor(totalMins / 60);
+      const mins = totalMins % 60;
+      return hrs > 0 ? `${hrs}h ${mins}m left` : `${Math.max(1, mins)}m left`;
+    }
+
+    function ytChannelUrl(ch) {
+      let h = String(ch || '').replace(/[^@\w.\-\u00C0-\uFFFF]/g, '');
+      if (!h.startsWith('@')) h = '@' + h;
+      return 'https://www.youtube.com/' + encodeURI(h) + '?sub_confirmation=1';
+    }
+    // Credits video ki asli length se: har ~2 min = 1 credit (max 4). Owner x1.5 (max 6). Short (<=60s) alag rule.
+    function calcReward(owner, sec) {
+      if (sec <= 60) return owner ? 1 : 0;
+      const base = Math.min(4, Math.max(1, Math.round(sec / 120)));
+      return owner ? Math.min(6, Math.round(base * 1.5)) : base;
+    }
+    // Purani videos ka format aur reward bhi duration se sahi karo (stored reward par bharosa nahi)
+    function normalizeVideo(v) {
+      const d = Number(v.duration) || 0;
+      if (d > 0) {
+        v.format = d <= 60 ? 'short' : 'long';
+        v.reward = calcReward(!!v.isOwnerVideo, d);
+      }
+      return v;
+    }
+    function getVideoRewardLabel(v) {
+      if (v.format === 'short') return v.isOwnerVideo ? '+1 Cr (Owner)' : '3 Shorts = +1 Cr';
+      return `+${v.reward} Credits`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        success: 'bg-emerald-600/95 border-emerald-400/50 text-white',
+        error: 'bg-red-600/95 border-red-400/50 text-white',
+        warning: 'bg-amber-600/95 border-amber-400/50 text-white',
+        info: 'bg-slate-800/95 border-slate-600/60 text-slate-100'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-medium transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // Firestore Sync Helpers (Active only when FIREBASE_CONFIG is pasted)
+    async function persistUserDoc(user) {
+      if (!IS_FIREBASE_CONFIGURED || !fbDb || !user) return;
+      try {
+        await fbDb.collection('users').doc(user.id).set({
+          name: user.name,
+          channel: user.channel,
+          email: user.email,
+          role: isOwnerUser(user) ? 'owner' : 'creator',
+          credits: user.credits,
+          shortsProgress: user.shortsProgress || 0,
+          weekKey: user.weekKey || getCurrentWeekKey(),
+          weeklyWatched: user.weeklyWatched || 0,
+          watchedIds: user.watchedIds || [],
+          history: (user.history || []).slice(0, 50)
+        }, { merge: true });
+      } catch (e) { showToast('Credits save nahi ho paaye. Page refresh karke dobara try karein.', 'error'); }
+    }
+
+    async function initFirebaseLive() {
+      if (!IS_FIREBASE_CONFIGURED) return;
+      try {
+        if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+        fbAuth = firebase.auth();
+        fbAuth.getRedirectResult().catch(() => {});
+        fbDb = firebase.firestore();
+
+        document.getElementById('firebaseSetupBanner').classList.add('hidden');
+        const badge = document.getElementById('dbModeBadge');
+        badge.textContent = 'Live Cloud';
+        badge.className = 'hidden xl:inline-block shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/35';
+
+        // Real-time Global Settings Listener (Admin Upload Cost 10/20/30/50 live sync)
+        fbDb.collection('settings').doc('global').onSnapshot(doc => {
+          if (doc.exists) {
+            const c = parseInt(doc.data().uploadCost, 10);
+            if (c > 0 && c !== state.uploadCost) {
+              state.uploadCost = c;
+              renderAll();
+            }
+          }
+        }, () => {});
+
+        // Real-time Weekly Top 10 Leaderboard Listener
+        fbDb.collection('leaderboard').where('weekKey', '==', getCurrentWeekKey()).onSnapshot(snap => {
+          const rows = [];
+          snap.forEach(doc => rows.push({ id: doc.id, ...doc.data() }));
+          rows.sort((a, b) => (b.weeklyWatched || 0) - (a.weeklyWatched || 0));
+          leaderboardEntries = rows.slice(0, 10);
+          renderLeaderboard();
+          if (window.lucide) lucide.createIcons();
+        }, () => {});
+
+        // Real-time Videos Listener (filters 24h expired automatically)
+        fbDb.collection('videos').orderBy('uploadedAt', 'desc').onSnapshot(snap => {
+          const now = Date.now();
+          const list = [];
+          snap.forEach(doc => {
+            const d = doc.data();
+            if (d.isOwnerVideo || (d.expiresAt || 0) > now) {
+              list.push(normalizeVideo({ id: doc.id, ...d }));
+            } else if (isOwnerUser(getCurrentUser())) {
+              fbDb.collection('videos').doc(doc.id).delete().catch(() => {});
+            }
+          });
+          state.videos = list;
+          renderAll();
+        });
+
+        // Auth State Listener
+        fbAuth.onAuthStateChanged(async (fbUser) => {
+          if (!fbUser) {
+            state.currentUserId = null;
+            renderAll();
+            return;
+          }
+          const email = (fbUser.email || '').toLowerCase();
+          const owner = email === ADMIN_EMAIL && fbUser.emailVerified === true;
+          const userRef = fbDb.collection('users').doc(fbUser.uid);
+          const snap = await userRef.get();
+          let profile;
+          if (snap.exists) {
+            profile = { id: fbUser.uid, ...snap.data(), role: owner ? 'owner' : 'creator', verified: fbUser.emailVerified === true };
+          } else {
+            profile = {
+              id: fbUser.uid,
+              name: fbUser.displayName || email.split('@')[0],
+              channel: '@' + (fbUser.displayName || email.split('@')[0]).replace(/\s+/g, ''),
+              email,
+              verified: fbUser.emailVerified === true,
+              role: owner ? 'owner' : 'creator',
+              credits: 0,
+              shortsProgress: 0,
+              watchedIds: [],
+              history: [{
+                id: 'tx_join_' + Date.now(),
+                type: 'earn',
+                amount: owner ? '∞' : 0,
+                label: owner ? 'Admin Active (Unlimited Credits)' : 'Account Created — Watch Full Videos to Earn',
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+              }]
+            };
+            await userRef.set(profile);
+          }
+
+          const idx = state.users.findIndex(u => u.id === profile.id);
+          if (idx >= 0) state.users[idx] = profile;
+          else state.users.push(profile);
+          state.currentUserId = profile.id;
+
+          if (owner) {
+            fbDb.collection('users').onSnapshot(uSnap => {
+              const all = [];
+              uSnap.forEach(d => all.push({ id: d.id, ...d.data() }));
+              state.users = all;
+              renderAll();
+            });
+          }
+          renderAll();
+        });
+      } catch (err) {
+        showToast('Firebase init error — config check karein.', 'error');
+      }
+    }
+
+    function purgeExpiredVideos(silent = false) {
+      const now = Date.now();
+      const before = state.videos.length;
+      state.videos = state.videos.filter(v => v.isOwnerVideo || (v.expiresAt || (now + VIDEO_TTL_MS)) > now);
+      if (state.videos.length < before) {
+        saveLocalState();
+        renderAll();
+        if (!silent) showToast('24 hours pure hone par expired videos auto-remove ho gayi.', 'info');
+      }
+    }
+
+    function switchTab(tab) {
+      const user = getCurrentUser();
+      if (tab === 'admin' && !isOwnerUser(user)) {
+        showToast('Admin Panel sirf Site Owner ke liye hai.', 'error');
+        return;
+      }
+      if ((tab === 'upload' || tab === 'myvideos' || tab === 'history') && !user) {
+        openAuthModal('login');
+        showToast('Is section ke liye pehle Login karein.', 'warning');
+        return;
+      }
+      currentTab = tab;
+      document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
+      ['feed', 'upload', 'myvideos', 'history', 'leaderboard', 'admin'].forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.toggle('hidden', v !== tab);
+      });
+      renderAll();
+    }
+
+    function getSelectedFormat() {
+      const checked = document.querySelector('input[name="videoFormat"]:checked');
+      return checked ? checked.value : 'long';
+    }
+
+    function setDetectedDuration(secs, sourceLabel = 'Auto-detected') {
+      detectedDurationSecs = Math.max(0, Math.round(secs || 0));
+      document.getElementById('ytDuration').value = String(detectedDurationSecs);
+      const label = document.getElementById('detectedDurationLabel');
+      const dot = document.getElementById('detectStatusDot');
+      const manualWrap = document.getElementById('manualDurationWrap');
+
+      if (detectedDurationSecs > 0) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+        label.textContent = `${formatDuration(detectedDurationSecs)} (${detectedDurationSecs}s)`;
+        label.className = 'font-mono font-bold text-emerald-300 truncate';
+        manualWrap.classList.add('hidden');
+        const targetFormat = detectedDurationSecs <= 60 ? 'short' : 'long';
+        const radio = document.querySelector(`input[name="videoFormat"][value="${targetFormat}"]`);
+        if (radio) radio.checked = true;
+        syncUploadFormatOptions();
+        const hint = document.getElementById('urlPreviewHint');
+        hint.textContent = `✓ Exact length detect ho gayi (${formatDuration(detectedDurationSecs)}) — ${sourceLabel}.`;
+        hint.className = 'text-xs text-emerald-400 mt-1.5 font-medium';
+      }
+    }
+
+    function detectYouTubeDuration(ytId) {
+      if (!ytId) return;
+      if (detectTimeout) clearTimeout(detectTimeout);
+
+      const label = document.getElementById('detectedDurationLabel');
+      const dot = document.getElementById('detectStatusDot');
+      const retryBtn = document.getElementById('retryDetectBtn');
+      const manualWrap = document.getElementById('manualDurationWrap');
+
+      detectedDurationSecs = 0;
+      document.getElementById('ytDuration').value = '0';
+      dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0';
+      label.textContent = 'Detecting length...';
+      label.className = 'font-mono font-semibold text-amber-300 truncate';
+      retryBtn.classList.add('hidden');
+      manualWrap.classList.add('hidden');
+
+      const fallbackManual = () => {
+        if (detectedDurationSecs > 0) return;
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
+        label.textContent = 'Manual length dalein';
+        label.className = 'text-xs font-semibold text-amber-300 truncate';
+        retryBtn.classList.remove('hidden');
+        manualWrap.classList.remove('hidden');
+      };
+
+      detectTimeout = setTimeout(fallbackManual, 6500);
+
+      whenYtApiReady(() => {
+        try {
+          if (probePlayer && typeof probePlayer.destroy === 'function') {
+            probePlayer.destroy();
+            probePlayer = null;
+          }
+          const mountParent = document.getElementById('ytDurationProbe').parentElement;
+          mountParent.innerHTML = '<div id="ytDurationProbe"></div>';
+
+          probePlayer = new YT.Player('ytDurationProbe', {
+            height: '1',
+            width: '1',
+            videoId: ytId,
+            playerVars: { autoplay: 0, controls: 0, mute: 1 },
+            events: {
+              onReady: (ev) => {
+                const checkDur = (tries) => {
+                  try {
+                    const d = Math.round(ev.target.getDuration() || 0);
+                    if (d > 0) {
+                      if (detectTimeout) clearTimeout(detectTimeout);
+                      setDetectedDuration(d, 'YouTube exact duration');
+                      return;
+                    }
+                    if (tries > 0) setTimeout(() => checkDur(tries - 1), 350);
+                    else fallbackManual();
+                  } catch (err) { fallbackManual(); }
+                };
+                checkDur(8);
+              },
+              onError: () => {
+                if (detectTimeout) clearTimeout(detectTimeout);
+                fallbackManual();
+              }
+            }
+          });
+        } catch (e) { fallbackManual(); }
+      });
+    }
+
+    function syncUploadFormatOptions() {
+      const user = getCurrentUser();
+      const owner = isOwnerUser(user);
+      const format = getSelectedFormat();
+      const longRew = owner ? REWARD_RULES.owner.long : REWARD_RULES.creator.long;
+      document.getElementById('shortRewardHint').textContent = owner
+        ? 'Up to 60s • 1 Short = +1 Credit (Owner Extra!)'
+        : 'Up to 60s • 3 Shorts = +1 Credit';
+      document.getElementById('longRewardHint').textContent = owner
+        ? 'Over 60s • har ~2 min ka credit (Owner x1.5, max +6)'
+        : 'Over 60s • har ~2 min ka +1 Credit (max +4)';
+      const d = detectedDurationSecs;
+      document.getElementById('computedRewardText').textContent = d <= 0
+        ? 'Length detect hone par dikhega'
+        : (d <= 60 ? (owner ? '+1 Credit / Short' : '+1 Cr / 3 Shorts') : `+${calcReward(owner, d)} Credits (${formatDuration(d)})`);
+      document.getElementById('ownerBonusTag').classList.toggle('hidden', !owner);
+    }
+
+    function renderHeaderAndStats() {
+      const user = getCurrentUser();
+      const owner = isOwnerUser(user);
+      const cost = state.uploadCost;
+
+      const roleBadge = document.getElementById('roleHeaderBadge');
+      if (!user) {
+        roleBadge.textContent = 'Guest';
+        roleBadge.className = 'hidden sm:inline-block text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700';
+        document.getElementById('accountBtnName').textContent = 'Login / Join';
+      } else if (owner) {
+        roleBadge.textContent = 'Owner';
+        roleBadge.className = 'hidden sm:inline-block text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-200 border border-purple-400/40';
+        document.getElementById('accountBtnName').textContent = user.name;
+      } else {
+        roleBadge.textContent = 'Creator';
+        roleBadge.className = 'hidden sm:inline-block text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/40';
+        document.getElementById('accountBtnName').textContent = user.name;
+      }
+
+      document.getElementById('adminNavDesktop').classList.toggle('hidden', !owner);
+      document.getElementById('adminNavMobile').classList.toggle('hidden', !owner);
+      document.getElementById('ownerPinOption').classList.toggle('hidden', !owner);
+
+      document.getElementById('creditBalance').textContent = !user ? '0' : (owner ? '∞' : String(user.credits));
+      document.getElementById('creditBalanceUnit').textContent = !user ? 'Credits' : (owner ? 'Unlimited' : 'Credits');
+      document.getElementById('statCredits').textContent = !user ? 'Login Karein' : (owner ? '∞ Unlimited' : `${user.credits} Cr`);
+      document.getElementById('statUploadCostSub').textContent = owner ? 'Owner perk: Free uploads (0 Cr)' : `Normal upload cost: ${cost} Credits`;
+      document.getElementById('statWatched').textContent = user ? (user.watchedIds || []).length : 0;
+      const sp = user ? (user.shortsProgress || 0) : 0;
+      document.getElementById('statShortsProgress').textContent = owner
+        ? 'Owner: Unlimited • 24h auto-expiry active'
+        : `Shorts Meter: ${sp} / ${SHORTS_PER_CREDIT} (+1 Cr)`;
+
+      const shortCount = state.videos.filter(v => v.format === 'short').length;
+      const longCount = state.videos.filter(v => v.format === 'long').length;
+      document.getElementById('statTotalVideos').textContent = state.videos.length;
+      document.getElementById('statTypeSplit').textContent = `${shortCount} Shorts • ${longCount} Long Videos`;
+      document.getElementById('quickUploadLabel').textContent = owner ? 'Upload First / New Video (Free)' : `Upload Video (-${cost} Cr)`;
+
+      document.getElementById('uploadBalanceLabel').textContent = owner ? '∞ Unlimited' : `${user ? user.credits : 0} Cr`;
+      document.getElementById('uploadCostInline').textContent = owner ? '0 Credits (Owner Free)' : `${cost} Credits`;
+      document.getElementById('uploadCostStrong').textContent = owner ? '0 Credits (Owner Unlimited)' : `${cost} Credits`;
+
+      if (user && !document.getElementById('ytChannel').value) {
+        document.getElementById('ytChannel').value = user.channel || '';
+      }
+
+      const eligText = document.getElementById('uploadEligibilityText');
+      const submitBtn = document.getElementById('submitUploadBtn');
+      const submitLabel = document.getElementById('submitUploadLabel');
+
+      if (!user) {
+        eligText.textContent = 'Upload karne ke liye pehle Login karein.';
+        eligText.className = 'text-xs text-amber-400 mt-0.5';
+        submitBtn.disabled = true;
+        submitBtn.className = 'w-full sm:w-auto px-5 py-2.5 rounded-xl bg-slate-700 text-slate-400 font-semibold text-sm cursor-not-allowed flex items-center justify-center gap-2';
+        submitLabel.textContent = 'Login Required';
+      } else if (owner) {
+        eligText.textContent = 'Owner account active hai — free upload + extra viewer rewards.';
+        eligText.className = 'text-xs text-purple-300 mt-0.5';
+        submitBtn.disabled = false;
+        submitBtn.className = 'w-full sm:w-auto px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-semibold text-sm transition flex items-center justify-center gap-2';
+        submitLabel.textContent = 'Publish Video (Owner Free)';
+      } else if (user.credits >= cost) {
+        eligText.textContent = `Aapke paas ${user.credits} credits hain — video upload kar sakte hain.`;
+        eligText.className = 'text-xs text-emerald-400 mt-0.5';
+        submitBtn.disabled = false;
+        submitBtn.className = 'w-full sm:w-auto px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-semibold text-sm transition flex items-center justify-center gap-2';
+        submitLabel.textContent = `Publish Video (-${cost} Credits)`;
+      } else {
+        const need = cost - user.credits;
+        eligText.textContent = `Upload ke liye ${need} aur credits chahiye.`;
+        eligText.className = 'text-xs text-amber-400 mt-0.5';
+        submitBtn.disabled = true;
+        submitBtn.className = 'w-full sm:w-auto px-5 py-2.5 rounded-xl bg-slate-700 text-slate-400 font-semibold text-sm cursor-not-allowed flex items-center justify-center gap-2';
+        submitLabel.textContent = `Need ${need} More Credits`;
+      }
+      syncUploadFormatOptions();
+    }
+
+    function renderFeed() {
+      const grid = document.getElementById('videoGrid');
+      const user = getCurrentUser();
+      const owner = isOwnerUser(user);
+      const q = searchQuery.trim().toLowerCase();
+
+      const filtered = state.videos
+        .filter(v => {
+          const matchType = selectedType === 'all' || v.format === selectedType;
+          const matchCat = selectedCategory === 'All' || v.category === selectedCategory;
+          const matchQ = !q || v.title.toLowerCase().includes(q) || v.channel.toLowerCase().includes(q);
+          return matchType && matchCat && matchQ;
+        })
+        .sort((a, b) => ((b.pinned ? 1 : 0) - (a.pinned ? 1 : 0)) || ((b.isOwnerVideo ? 1 : 0) - (a.isOwnerVideo ? 1 : 0)));
+
+      if (state.videos.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full glass-card rounded-2xl p-10 sm:p-12 text-center space-y-4 border-dashed border-2 border-slate-700/80">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-purple-500/15 border border-purple-400/30 flex items-center justify-center text-purple-300">
+              <i data-lucide="upload-cloud" class="w-7 h-7"></i>
+            </div>
+            <div class="space-y-1 max-w-md mx-auto">
+              <h3 class="text-lg font-bold text-white">Pehla Video Upload Aapka Hoga!</h3>
+              <p class="text-xs sm:text-sm text-slate-400">Apna pehla Short ya Long/Full YouTube video link upload karein — har video 24 hours live rahegi aur aapki video par viewers ko extra credits milenge.</p>
+            </div>
+            <button id="firstUploadCta" class="px-5 py-2.5 rounded-xl ${owner ? 'bg-purple-600 hover:bg-purple-500' : 'bg-red-600 hover:bg-red-500'} text-white text-sm font-bold transition inline-flex items-center gap-2">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i> ${owner ? 'Upload Your First Video (Free)' : 'Login / Upload Video'}
+            </button>
+          </div>
+        `;
+        const cta = document.getElementById('firstUploadCta');
+        if (cta) cta.addEventListener('click', () => switchTab('upload'));
+        return;
+      }
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full glass-card rounded-2xl p-10 text-center text-sm text-slate-400">Is filter mein abhi koi video nahi hai.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(v => {
+        const isWatched = user ? (user.watchedIds || []).includes(v.id) : false;
+        const isMine = user && v.ownerUserId === user.id;
+        const thumbUrl = `https://img.youtube.com/vi/${encodeURIComponent(v.ytId)}/hqdefault.jpg`;
+        return `
+          <article class="glass-card rounded-2xl overflow-hidden flex flex-col hover:border-slate-600/80 transition group ${v.isOwnerVideo ? 'ring-1 ring-purple-500/40' : ''}">
+            <div class="relative aspect-video bg-gradient-to-br ${v.isOwnerVideo ? 'from-purple-800 via-indigo-900 to-slate-900' : 'from-slate-800 to-slate-900'} overflow-hidden">
+              <img src="${thumbUrl}" alt="${escapeHtml(v.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" onerror="this.style.display='none'" />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent"></div>
+              <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${v.format === 'short' ? 'bg-rose-500/90 text-white' : 'bg-sky-600/90 text-white'}">${v.format === 'short' ? 'Short' : 'Long / Full'}</span>
+                <span class="px-2 py-0.5 rounded-full bg-black/70 text-[10px] font-semibold text-slate-200 border border-white/10">${escapeHtml(v.category)}</span>
+              </div>
+              <span class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full ${isWatched ? 'bg-emerald-500/90 text-white' : (v.isOwnerVideo ? 'bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950' : 'bg-amber-500 text-slate-950')} text-[11px] font-extrabold shadow">
+                ${isWatched ? 'Claimed ✓' : getVideoRewardLabel(v)}
+              </span>
+              <span class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded bg-black/80 text-[11px] font-mono font-semibold text-white">${formatDuration(v.duration)}</span>
+              <div class="absolute bottom-2.5 left-2.5 flex items-center gap-1.5">
+                ${v.isOwnerVideo ? '<span class="px-2 py-0.5 rounded bg-purple-600/95 text-[10px] font-bold text-white">★ Owner Bonus</span>' : ''}
+                ${isMine && !v.isOwnerVideo ? '<span class="px-2 py-0.5 rounded bg-red-600/90 text-[10px] font-bold text-white">Your Video</span>' : ''}
+              </div>
+            </div>
+            <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+              <div>
+                <h3 class="font-bold text-sm sm:text-base text-white line-clamp-2 leading-snug">${escapeHtml(v.title)}</h3>
+                <div class="mt-1.5 flex items-center justify-between text-xs text-slate-400">
+                  <span class="truncate font-medium text-slate-300">${escapeHtml(v.channel)}</span>
+                  <span class="shrink-0 text-rose-300/90 font-medium">${(v.isOwnerVideo ? '♾ Permanent' : formatTimeRemaining(v.expiresAt))}</span>
+                </div>
+                <div class="text-[11px] text-slate-500 mt-0.5">${v.views || 0} full watches${(() => { const rs = (v.reviews || []).filter(r => r.rating > 0); return rs.length ? ' • ★ ' + (rs.reduce((a, r) => a + r.rating, 0) / rs.length).toFixed(1) + ' (' + rs.length + ')' : ''; })()}</div>
+              </div>
+              <button data-watch-id="${v.id}" class="watch-btn w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 ${
+                isWatched
+                  ? 'bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700'
+                  : (v.isOwnerVideo ? 'bg-purple-600 hover:bg-purple-500 text-white' : 'bg-red-600 hover:bg-red-500 text-white')
+              }">
+                <i data-lucide="${isWatched ? 'rotate-cw' : 'play-circle'}" class="w-4 h-4"></i>
+                ${isWatched ? 'Rewatch Video' : (v.format === 'short' && !v.isOwnerVideo ? 'Full Dekhein (+1/3 Short)' : `Full Dekhein (+${v.reward} Cr)`)}
+              </button>
+              <div class="flex items-center justify-between gap-2 text-[11px]">
+                <a href="${ytChannelUrl(v.channel)}" target="_blank" rel="noopener noreferrer" class="text-red-300 hover:text-red-200 underline">▶ Channel subscribe karein</a>
+                ${isMine ? '' : `<button data-report-id="${v.id}" class="report-btn text-slate-500 hover:text-rose-400">🚩 Report</button>`}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.watch-btn').forEach(btn => btn.addEventListener('click', () => openWatchModal(btn.dataset.watchId)));
+      grid.querySelectorAll('.report-btn').forEach(btn => btn.addEventListener('click', async () => {
+        const u = getCurrentUser();
+        if (!u) { openAuthModal('login'); return; }
+        const vid = btn.dataset.reportId;
+        if (IS_FIREBASE_CONFIGURED && fbDb) await fbDb.collection('reports').doc(vid + '_' + u.id).set({ videoId: vid, by: u.id, at: Date.now() }).catch(() => {});
+        btn.textContent = 'Reported ✓'; btn.disabled = true;
+        showToast('Report mil gaya. Admin review karega.', 'success');
+      }));
+    }
+
+    function renderMyVideos() {
+      const container = document.getElementById('myVideosList');
+      const user = getCurrentUser();
+      if (!user) return;
+      const mine = state.videos.filter(v => v.ownerUserId === user.id);
+      if (mine.length === 0) {
+        container.innerHTML = `<div class="col-span-full glass-card rounded-2xl p-10 text-center text-sm text-slate-400">Abhi koi video upload nahi hua hai.</div>`;
+        return;
+      }
+      container.innerHTML = mine.map(v => `
+        <div class="glass-card rounded-2xl p-4 flex items-center justify-between gap-4">
+          <div class="min-w-0 space-y-1">
+            <h3 class="font-bold text-white text-sm sm:text-base truncate">${escapeHtml(v.title)}</h3>
+            <p class="text-xs text-slate-400">${escapeHtml(v.channel)} • ${formatDuration(v.duration)} • ${getVideoRewardLabel(v)}</p>
+            <p class="text-xs text-emerald-400 font-medium">${v.views || 0} full watches • <span class="text-rose-300">${(v.isOwnerVideo ? '♾ Permanent' : formatTimeRemaining(v.expiresAt))}</span></p>
+          </div>
+          <div class="flex flex-col gap-2 shrink-0">
+            <button data-watch-id="${v.id}" class="my-watch-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white transition">Preview</button>
+            <button data-delete-id="${v.id}" class="my-delete-btn px-3 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-xs font-semibold text-red-400 border border-red-500/30 transition">Remove</button>
+          </div>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('.my-watch-btn').forEach(b => b.addEventListener('click', () => openWatchModal(b.dataset.watchId)));
+      container.querySelectorAll('.my-delete-btn').forEach(b => b.addEventListener('click', async () => {
+        const id = b.dataset.deleteId;
+        if (IS_FIREBASE_CONFIGURED && fbDb) {
+          await fbDb.collection('videos').doc(id).delete().catch(() => {});
+        } else {
+          state.videos = state.videos.filter(x => x.id !== id);
+          saveLocalState();
+          renderAll();
+        }
+        showToast('Video listing remove kar di gayi.', 'info');
+      }));
+    }
+
+    function renderHistory() {
+      const container = document.getElementById('historyList');
+      const user = getCurrentUser();
+      if (!user || !(user.history || []).length) {
+        container.innerHTML = '<div class="p-8 text-center text-sm text-slate-400">Abhi koi transaction nahi hai.</div>';
+        return;
+      }
+      container.innerHTML = user.history.map(tx => {
+        const isEarn = tx.type === 'earn';
+        return `
+          <div class="px-5 py-3.5 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-sm font-semibold text-white truncate">${escapeHtml(tx.label)}</div>
+              <div class="text-xs text-slate-400">${escapeHtml(tx.time)}</div>
+            </div>
+            <div class="font-bold text-sm tabular-nums shrink-0 ${isEarn ? 'text-emerald-400' : 'text-red-400'}">
+              ${tx.amount === '∞' ? '∞' : (isEarn ? '+' : '-') + tx.amount + ' Cr'}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderLeaderboard() {
+      const container = document.getElementById('leaderboardList');
+      const weekBadge = document.getElementById('leaderboardWeekBadge');
+      if (!container) return;
+      const currentWeek = getCurrentWeekKey();
+      if (weekBadge) weekBadge.textContent = currentWeek;
+
+      let rows = [];
+      if (IS_FIREBASE_CONFIGURED) {
+        rows = leaderboardEntries
+          .filter(r => (r.weeklyWatched || 0) > 0 && !r.isAdmin)
+          .sort((a, b) => (b.weeklyWatched || 0) - (a.weeklyWatched || 0))
+          .slice(0, 10);
+      } else {
+        rows = state.users
+          .filter(u => !isOwnerUser(u))
+          .map(u => ({
+            id: u.id,
+            name: u.name,
+            channel: u.channel,
+            weeklyWatched: u.weekKey === currentWeek ? (u.weeklyWatched || 0) : (u.watchedIds || []).length
+          }))
+          .filter(r => r.weeklyWatched > 0)
+          .sort((a, b) => b.weeklyWatched - a.weeklyWatched)
+          .slice(0, 10);
+      }
+
+      if (rows.length === 0) {
+        container.innerHTML = `
+          <div class="p-8 sm:p-10 text-center space-y-2">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-400">
+              <i data-lucide="trophy" class="w-6 h-6"></i>
+            </div>
+            <div class="text-sm font-bold text-white">Is hafte ka Leaderboard abhi open hai!</div>
+            <p class="text-xs text-slate-400 max-w-sm mx-auto">Videos full watch karein aur #1 rank par aakar apne channel ka free promotion Telegram group par paayein.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const currentUser = getCurrentUser();
+      container.innerHTML = rows.map((r, idx) => {
+        const rank = idx + 1;
+        const isMe = currentUser && currentUser.id === r.id;
+        const badgeStyle = rank === 1
+          ? 'bg-gradient-to-br from-amber-400 to-yellow-500 text-slate-950 shadow-md shadow-amber-500/30'
+          : rank === 2
+            ? 'bg-slate-300 text-slate-950'
+            : rank === 3
+              ? 'bg-amber-700 text-amber-100'
+              : 'bg-slate-800 text-slate-300 border border-slate-700';
+        const rowHighlight = rank === 1
+          ? 'bg-amber-500/10'
+          : (isMe ? 'bg-sky-500/10' : '');
+        return `
+          <div class="px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 ${rowHighlight}">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-8 h-8 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-center shrink-0 ${badgeStyle}">
+                #${rank}
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-sm font-bold text-white truncate">${escapeHtml(r.name || 'Creator')}</span>
+                  ${rank === 1 ? '<span class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 text-[10px] font-bold">👑 Telegram Promo Winner</span>' : ''}
+                  ${isMe ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px] font-bold">You</span>' : ''}
+                </div>
+                <div class="text-xs text-slate-400 truncate mt-0.5">${escapeHtml(r.channel || '@Creator')}</div>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-sm sm:text-base font-extrabold ${rank === 1 ? 'text-amber-300' : 'text-emerald-400'} tabular-nums">${r.weeklyWatched}</div>
+              <div class="text-[10px] text-slate-400">videos watched</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAdminPanel() {
+      const user = getCurrentUser();
+      if (!isOwnerUser(user)) return;
+      document.getElementById('adminVideoCount').textContent = `${state.videos.length} Videos`;
+      document.getElementById('adminUserCount').textContent = `${state.users.length} Users`;
+
+      document.querySelectorAll('.cost-preset-btn').forEach(btn => {
+        const val = parseInt(btn.dataset.setCost, 10);
+        btn.className = val === state.uploadCost
+          ? 'cost-preset-btn px-3.5 py-2 rounded-xl bg-purple-600 border border-purple-400 text-xs font-bold text-white transition'
+          : 'cost-preset-btn px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition';
+      });
+
+      const usersBox = document.getElementById('adminUsersList');
+      usersBox.innerHTML = state.users.map(u => `
+        <div class="px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2 text-xs">
+          <div class="min-w-0">
+            <div class="font-bold text-white truncate">${escapeHtml(u.name)} <span class="text-slate-400 font-normal">(${escapeHtml(u.email)})</span></div>
+            <div class="text-slate-400">${isOwnerUser(u) ? 'Owner • ∞ Unlimited' : `Creator • ${u.credits || 0} Credits`}</div>
+          </div>
+          ${!isOwnerUser(u) ? `<button data-gift-user="${u.id}" class="gift-user-btn px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 font-bold shrink-0">+20 Cr</button>` : '<span class="px-2 py-0.5 rounded bg-purple-600/30 text-purple-200 font-bold">Admin</span>'}
+        </div>
+      `).join('');
+
+      usersBox.querySelectorAll('.gift-user-btn').forEach(btn => btn.addEventListener('click', async () => {
+        const target = state.users.find(x => x.id === btn.dataset.giftUser);
+        if (!target) return;
+        target.credits = (target.credits || 0) + 20;
+        target.history = target.history || [];
+        target.history.unshift({
+          id: 'tx_' + Date.now(),
+          type: 'earn',
+          amount: 20,
+          label: 'Bonus Credits from Site Owner',
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        });
+        saveLocalState();
+        await persistUserDoc(target);
+        renderAll();
+        showToast(`${target.name} ko +20 Bonus Credits diye gaye!`, 'success');
+      }));
+
+      const list = document.getElementById('adminModerationList');
+      if (state.videos.length === 0) {
+        list.innerHTML = '<div class="p-8 text-center text-sm text-slate-400">Abhi koi video uploaded nahi hai.</div>';
+        return;
+      }
+      list.innerHTML = state.videos.map(v => `
+        <div class="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-sm font-semibold text-white truncate">${escapeHtml(v.title)}</div>
+            <div class="text-xs text-slate-400 mt-0.5">${escapeHtml(v.channel)} • ${formatDuration(v.duration)} • ${getVideoRewardLabel(v)} • <span class="text-rose-300">${(v.isOwnerVideo ? '♾ Permanent' : formatTimeRemaining(v.expiresAt))}</span></div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button data-pin-id="${v.id}" class="admin-pin-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 transition">${v.pinned ? 'Unpin' : 'Pin Top'}</button>
+            <button data-mod-del="${v.id}" class="admin-del-btn px-3 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-xs font-semibold text-red-400 transition">Delete</button>
+          </div>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('.admin-pin-btn').forEach(btn => btn.addEventListener('click', async () => {
+        const target = state.videos.find(x => x.id === btn.dataset.pinId);
+        if (!target) return;
+        target.pinned = !target.pinned;
+        if (IS_FIREBASE_CONFIGURED && fbDb) await fbDb.collection('videos').doc(target.id).update({ pinned: target.pinned }).catch(() => {});
+        else { saveLocalState(); renderAll(); }
+        showToast(target.pinned ? 'Video pinned!' : 'Video unpinned.', 'info');
+      }));
+
+      list.querySelectorAll('.admin-del-btn').forEach(btn => btn.addEventListener('click', async () => {
+        const id = btn.dataset.modDel;
+        if (IS_FIREBASE_CONFIGURED && fbDb) await fbDb.collection('videos').doc(id).delete().catch(() => {});
+        else { state.videos = state.videos.filter(x => x.id !== id); saveLocalState(); renderAll(); }
+        showToast('Video removed by Admin.', 'warning');
+      }));
+    }
+
+    function renderAll() {
+      renderHeaderAndStats();
+      renderFeed();
+      renderMyVideos();
+      renderHistory();
+      renderLeaderboard();
+      renderAdminPanel();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Watch Modal Logic
+    function clearWatchTimer() {
+      if (watchInterval) { clearInterval(watchInterval); watchInterval = null; }
+    }
+
+    function updateWatchUI() {
+      if (!activeVideo) return;
+      const user = getCurrentUser();
+      const req = activeVideo.duration;
+      const pct = Math.min(100, Math.round((watchSeconds / req) * 100));
+      document.getElementById('watchedSecs').textContent = formatDuration(Math.min(watchSeconds, req));
+      document.getElementById('requiredSecs').textContent = formatDuration(req);
+      document.getElementById('watchProgressBar').style.width = `${pct}%`;
+
+      const alreadyClaimed = user ? (user.watchedIds || []).includes(activeVideo.id) : false;
+      const claimBtn = document.getElementById('claimCreditBtn');
+      const statusDot = document.getElementById('timerStatusDot');
+      const statusText = document.getElementById('timerStatusText');
+
+      if (!user) {
+        isClaimReady = false;
+        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+        statusText.textContent = 'Credits earn karne ke liye pehle Login karein.';
+        claimBtn.disabled = true;
+      } else if (alreadyClaimed) {
+        isClaimReady = false;
+        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-sky-400';
+        statusText.textContent = 'Is video ke credits pehle hi claim ho chuke hain.';
+        claimBtn.disabled = true;
+        claimBtn.className = 'px-4 py-2 rounded-xl bg-slate-800 text-slate-400 text-xs sm:text-sm font-bold cursor-not-allowed flex items-center gap-1.5';
+        claimBtn.innerHTML = '<i data-lucide="check-circle" class="w-4 h-4"></i> Already Claimed';
+      } else if (watchSeconds >= req) {
+        isClaimReady = true;
+        clearWatchTimer();
+        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+        statusText.textContent = '100% Full watch complete! Ab credits claim karein.';
+        claimBtn.disabled = false;
+        claimBtn.className = 'claim-pulse px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-extrabold transition flex items-center gap-1.5';
+        const isNormalShort = activeVideo.format === 'short' && !activeVideo.isOwnerVideo;
+        claimBtn.innerHTML = isNormalShort
+          ? '<i data-lucide="gift" class="w-4 h-4"></i> Complete Short (+1/3 Credit)'
+          : `<i data-lucide="gift" class="w-4 h-4"></i> Claim +${activeVideo.reward} Credits`;
+      } else {
+        isClaimReady = false;
+        statusDot.className = isTimerPaused ? 'w-2.5 h-2.5 rounded-full bg-amber-400' : 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
+        statusText.textContent = isTimerPaused
+          ? (watchSeconds === 0 ? 'YouTube player par Play dabayein — play hote hi timer chalega.' : 'Video paused hai — play karte hi timer continue hoga.')
+          : 'Strict Full-Watch Active... Puri video dekhein.';
+        claimBtn.disabled = true;
+        claimBtn.className = 'px-4 py-2 rounded-xl bg-slate-700 text-slate-400 text-xs sm:text-sm font-bold cursor-not-allowed flex items-center gap-1.5';
+        claimBtn.innerHTML = `<i data-lucide="lock" class="w-4 h-4"></i> ${formatDuration(req - watchSeconds)} baaki hain`;
+      }
+
+      document.getElementById('toggleTimerBtn').innerHTML = isTimerPaused
+        ? '<i data-lucide="play" class="w-3.5 h-3.5"></i> Resume Timer'
+        : '<i data-lucide="pause" class="w-3.5 h-3.5"></i> Pause Timer';
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openWatchModal(videoId) {
+      const user = getCurrentUser();
+      if (!user) {
+        openAuthModal('login');
+        showToast('Video dekhkar credits kamane ke liye pehle Login karein.', 'warning');
+        return;
+      }
+      const video = state.videos.find(v => v.id === videoId);
+      if (!video) return;
+      if (video.ownerUserId === user.id && !video.isOwnerVideo) { showToast('Apni video par credits nahi milte.', 'warning'); return; }
+      activeVideo = video;
+      watchSeconds = 0;
+      window._wStart = Date.now();
+      isTimerPaused = true;
+      isClaimReady = false;
+
+      document.getElementById('modalTitle').textContent = video.title;
+      document.getElementById('modalChannel').textContent = `${video.channel} • ${video.category}${video.isOwnerVideo ? ' • ★ Owner Bonus Video' : ''}`;
+      document.getElementById('modalFormatBadge').textContent = video.format === 'short' ? 'Short Video (9:16)' : 'Long / Full Video (16:9)';
+      document.getElementById('modalRewardBadge').textContent = getVideoRewardLabel(video);
+      document.getElementById('modalSubLink').href = ytChannelUrl(video.channel);
+      document.getElementById('feedbackInput').value = '';
+      document.getElementById('ratingInput').value = '0';
+
+      const modal = document.getElementById('watchModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const container = document.getElementById('watchPlayerContainer');
+      container.className = video.format === 'short'
+        ? 'shorts-aspect rounded-xl overflow-hidden bg-black border border-slate-800'
+        : 'video-aspect rounded-xl overflow-hidden bg-black border border-slate-800';
+      container.innerHTML = '<div id="ytWatchPlayerMount"></div>';
+
+      const startTimerLoop = () => {
+        clearWatchTimer();
+        if (!(user.watchedIds || []).includes(video.id)) {
+          watchInterval = setInterval(() => {
+            if (!isTimerPaused && activeVideo && !document.hidden) {
+              watchSeconds += 1;
+              updateWatchUI();
+            }
+          }, 1000);
+        }
+      };
+
+      if (ytApiReady && window.YT && window.YT.Player) {
+        try {
+          if (watchPlayer && typeof watchPlayer.destroy === 'function') { watchPlayer.destroy(); watchPlayer = null; }
+          watchPlayer = new YT.Player('ytWatchPlayerMount', {
+            videoId: video.ytId,
+            playerVars: { autoplay: 0, rel: 0, playsinline: 1, modestbranding: 1 },
+            events: {
+              onReady: (ev) => {
+                try {
+                  const realDur = Math.round(ev.target.getDuration() || 0);
+                  if (realDur > 0 && activeVideo && activeVideo.id === video.id) {
+                    activeVideo.duration = realDur;
+                    activeVideo.format = realDur <= 60 ? 'short' : 'long';
+                    activeVideo.reward = calcReward(!!activeVideo.isOwnerVideo, realDur);
+                    saveLocalState();
+                    updateWatchUI();
+                  }
+                } catch (e) {}
+                startTimerLoop();
+              },
+              onStateChange: (ev) => {
+                if (!activeVideo || isClaimReady) return;
+                if (ev.data === YT.PlayerState.PLAYING) isTimerPaused = false;
+                else if (ev.data === YT.PlayerState.PAUSED || ev.data === YT.PlayerState.BUFFERING) isTimerPaused = true;
+                else if (ev.data === YT.PlayerState.ENDED && watchSeconds >= Math.floor(activeVideo.duration * 0.95)) {
+                  watchSeconds = activeVideo.duration;
+                }
+                updateWatchUI();
+              }
+            }
+          });
+        } catch (e) {
+          container.innerHTML = `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(video.ytId)}?autoplay=0&rel=0" title="YouTube video player" frameborder="0" allowfullscreen></iframe>`;
+          showToast('YouTube player load nahi hua. Page refresh karke dobara try karein.', 'error');
+        }
+      } else {
+        container.innerHTML = `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(video.ytId)}?autoplay=0&rel=0" title="YouTube video player" frameborder="0" allowfullscreen></iframe>`;
+        showToast('YouTube player load nahi hua. Page refresh karke dobara try karein.', 'error');
+      }
+      updateWatchUI();
+    }
+
+    function closeWatchModal() {
+      clearWatchTimer();
+      activeVideo = null;
+      if (watchPlayer && typeof watchPlayer.destroy === 'function') {
+        try { watchPlayer.destroy(); } catch (e) {}
+        watchPlayer = null;
+      }
+      const modal = document.getElementById('watchModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Auth Modal
+    function switchAuthTab(mode) {
+      document.querySelectorAll('.auth-tab-btn').forEach(btn => {
+        const active = btn.dataset.authTab === mode;
+        btn.className = active
+          ? 'auth-tab-btn py-1.5 rounded-lg text-xs font-bold bg-red-600 text-white transition'
+          : 'auth-tab-btn py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition';
+      });
+      document.getElementById('creatorLoginForm').classList.toggle('hidden', mode !== 'login');
+      document.getElementById('creatorSignupForm').classList.toggle('hidden', mode !== 'signup');
+    }
+
+    function openAuthModal(defaultTab = 'login') {
+      const user = getCurrentUser();
+      const box = document.getElementById('currentUserBox');
+      if (user) {
+        box.classList.remove('hidden');
+        document.getElementById('authCurrentName').textContent = `${user.name} (${user.email})`;
+        document.getElementById('authCurrentRole').textContent = isOwnerUser(user)
+          ? 'Site Owner • ∞ Unlimited Credits'
+          : `Creator • ${user.credits || 0} Credits`;
+      } else {
+        box.classList.add('hidden');
+      }
+      switchAuthTab(defaultTab);
+      const modal = document.getElementById('authModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeAuthModal() {
+      const modal = document.getElementById('authModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Listeners
+    document.querySelectorAll('.nav-tab').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+    document.getElementById('walletBtn').addEventListener('click', () => switchTab('history'));
+    document.getElementById('accountBtn').addEventListener('click', () => openAuthModal('login'));
+    document.getElementById('quickUploadBtn').addEventListener('click', () => switchTab('upload'));
+    document.getElementById('myVideosUploadBtn').addEventListener('click', () => switchTab('upload'));
+    document.getElementById('openSwitchAccountFromAdmin').addEventListener('click', () => openAuthModal('login'));
+    document.getElementById('dismissFbBannerBtn').addEventListener('click', () => document.getElementById('firebaseSetupBanner').classList.add('hidden'));
+    document.getElementById('closeAuthModalBtn').addEventListener('click', closeAuthModal);
+    document.getElementById('authModal').addEventListener('click', e => { if (e.target.id === 'authModal') closeAuthModal(); });
+    document.querySelectorAll('.auth-tab-btn').forEach(btn => btn.addEventListener('click', () => switchAuthTab(btn.dataset.authTab)));
+
+    // Google Sign-In Button
+    document.getElementById('googleSignInBtn').addEventListener('click', async () => {
+      if (!IS_FIREBASE_CONFIGURED || !fbAuth) {
+        showToast('Google Sign-In live hone ke liye file mein apna FIREBASE_CONFIG paste karein.', 'warning');
+        return;
+      }
+      if (/FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)/i.test(navigator.userAgent)) {
+        showToast('Instagram/WhatsApp ke in-app browser mein Google login block ho sakta hai. Link ko Chrome mein kholein.', 'warning');
+      }
+      const provider = new firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      try {
+        await fbAuth.signInWithPopup(provider);
+        closeAuthModal();
+        showToast('Google Login successful!', 'success');
+      } catch (err) {
+        const c = err && err.code;
+        if (c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request') return;
+        if (c === 'auth/popup-blocked' || c === 'auth/operation-not-supported-in-this-environment') {
+          showToast('Popup block hua, redirect se login kar rahe hain...', 'info');
+          fbAuth.signInWithRedirect(provider);
+          return;
+        }
+        const msgs = {
+          'auth/unauthorized-domain': 'Is website ka domain Firebase ke Authorized domains mein add nahi hai.',
+          'auth/operation-not-allowed': 'Firebase mein Google sign-in ON nahi hai.',
+          'auth/network-request-failed': 'Internet check karein aur dobara try karein.',
+          'auth/too-many-requests': 'Bahut zyada try ho gaye. Thodi der baad dobara try karein.'
+        };
+        showToast(msgs[c] || ('Google Login fail hua: ' + (err.message || 'dobara try karein')), 'error');
+      }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      if (IS_FIREBASE_CONFIGURED && fbAuth) await fbAuth.signOut().catch(() => {});
+      state.currentUserId = null;
+      saveLocalState();
+      closeAuthModal();
+      switchTab('feed');
+      showToast('Logout ho gaya.', 'info');
+    });
+
+    document.getElementById('creatorSignupForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('signupName').value.trim();
+      const rawChannel = document.getElementById('signupChannel').value.trim();
+      const email = document.getElementById('signupEmail').value.trim().toLowerCase();
+      const password = document.getElementById('signupPassword').value;
+
+      if (IS_FIREBASE_CONFIGURED && fbAuth) {
+        try {
+          const cred = await fbAuth.createUserWithEmailAndPassword(email, password);
+          await cred.user.updateProfile({ displayName: name });
+          await cred.user.sendEmailVerification().catch(() => {});
+          const owner = false;
+          await fbDb.collection('users').doc(cred.user.uid).set({
+            name,
+            channel: rawChannel.startsWith('@') ? rawChannel : '@' + rawChannel,
+            email,
+            role: owner ? 'owner' : 'creator',
+            credits: 0,
+            shortsProgress: 0,
+            watchedIds: [],
+            history: [{ id: 'tx_' + Date.now(), type: 'earn', amount: owner ? '∞' : 0, label: 'Account Created', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }]
+          });
+          e.target.reset();
+          closeAuthModal();
+          showToast(`Welcome ${name}! Email par verification link bheja gaya hai — verify karne ke baad credits milenge.`, 'success');
+        } catch (err) {
+          showToast(err.message || 'Signup failed', 'error');
+        }
+        return;
+      }
+
+      if (email === ADMIN_EMAIL) {
+        showToast('Ye Owner Admin Gmail hai — Gmail Login tab se login karein.', 'warning');
+        switchAuthTab('login');
+        return;
+      }
+      if (state.users.some(u => u.email.toLowerCase() === email)) {
+        showToast('Ye Gmail pehle se registered hai.', 'error');
+        return;
+      }
+      const newUser = {
+        id: 'usr_' + Date.now(),
+        name,
+        channel: rawChannel.startsWith('@') ? rawChannel : '@' + rawChannel,
+        email,
+        password,
+        role: 'creator',
+        credits: 0,
+        shortsProgress: 0,
+        watchedIds: [],
+        history: [{ id: 'tx_' + Date.now(), type: 'earn', amount: 0, label: 'Account Created', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }]
+      };
+      state.users.push(newUser);
+      state.currentUserId = newUser.id;
+      saveLocalState();
+      e.target.reset();
+      closeAuthModal();
+      switchTab('feed');
+      showToast(`Welcome ${name}!`, 'success');
+    });
+
+    document.getElementById('creatorLoginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const password = document.getElementById('loginPassword').value;
+
+      if (IS_FIREBASE_CONFIGURED && fbAuth) {
+        try {
+          await fbAuth.signInWithEmailAndPassword(email, password);
+          e.target.reset();
+          closeAuthModal();
+          showToast('Login successful!', 'success');
+        } catch (err) {
+          showToast(err.message || 'Login failed', 'error');
+        }
+        return;
+      }
+
+      if (email === ADMIN_EMAIL) {
+        const ownerAcc = state.users.find(u => u.email.toLowerCase() === ADMIN_EMAIL);
+        if (ownerAcc) {
+          if (!ownerAcc.password) ownerAcc.password = password;
+          else if (ownerAcc.password !== password) { showToast('Admin password galat hai.', 'error'); return; }
+          state.currentUserId = ownerAcc.id;
+          saveLocalState();
+          e.target.reset();
+          closeAuthModal();
+          switchTab('feed');
+          showToast('Welcome Techgrower Hub! Admin Active.', 'success');
+          return;
+        }
+      }
+      const found = state.users.find(u => u.email.toLowerCase() === email && u.password === password);
+      if (!found) { showToast('Galat Gmail ya password hai.', 'error'); return; }
+      state.currentUserId = found.id;
+      saveLocalState();
+      e.target.reset();
+      closeAuthModal();
+      switchTab('feed');
+      showToast(`Welcome back, ${found.name}!`, 'success');
+    });
+
+    document.querySelectorAll('.type-pill').forEach(p => p.addEventListener('click', () => {
+      selectedType = p.dataset.type;
+      document.querySelectorAll('.type-pill').forEach(x => x.classList.toggle('active', x === p));
+      renderFeed();
+      if (window.lucide) lucide.createIcons();
+    }));
+
+    document.querySelectorAll('.cat-pill').forEach(p => p.addEventListener('click', () => {
+      selectedCategory = p.dataset.cat;
+      document.querySelectorAll('.cat-pill').forEach(x => x.classList.toggle('active', x === p));
+      renderFeed();
+      if (window.lucide) lucide.createIcons();
+    }));
+
+    document.getElementById('searchInput').addEventListener('input', e => {
+      searchQuery = e.target.value;
+      renderFeed();
+      if (window.lucide) lucide.createIcons();
+    });
+
+    document.querySelectorAll('input[name="videoFormat"]').forEach(r => r.addEventListener('change', syncUploadFormatOptions));
+
+    document.querySelectorAll('.cost-preset-btn').forEach(btn => btn.addEventListener('click', async () => {
+      const user = getCurrentUser();
+      if (!isOwnerUser(user)) return;
+      const newCost = parseInt(btn.dataset.setCost, 10) || 20;
+      state.uploadCost = newCost;
+      saveLocalState();
+      renderAll();
+      if (IS_FIREBASE_CONFIGURED && fbDb) {
+        try {
+          await fbDb.collection('settings').doc('global').set({ uploadCost: newCost, updatedAt: Date.now() }, { merge: true });
+          showToast(`Upload cost sabhi users ke liye ${newCost} Credits live set ho gaya!`, 'success');
+        } catch (err) {
+          showToast('Firestore mein save nahi hua — Firebase Rules mein settings allow karein.', 'error');
+        }
+      } else {
+        showToast(`Upload cost ${newCost} Credits set ho gaya.`, 'success');
+      }
+    }));
+
+    document.getElementById('closeModalBtn').addEventListener('click', closeWatchModal);
+    document.getElementById('watchModal').addEventListener('click', e => { if (e.target.id === 'watchModal') closeWatchModal(); });
+    document.getElementById('toggleTimerBtn').addEventListener('click', () => {
+      if (!activeVideo || isClaimReady) return;
+      if (!isTimerPaused) { try { watchPlayer.pauseVideo(); } catch (e) { isTimerPaused = true; } }
+      else { try { watchPlayer.playVideo(); } catch (e) { showToast('Player ready nahi hai.', 'warning'); } }
+      updateWatchUI();
+    });
+
+    document.getElementById('claimCreditBtn').addEventListener('click', async () => {
+      const user = getCurrentUser();
+      if (!user || !activeVideo || !isClaimReady || watchSeconds < activeVideo.duration) return;
+      if (IS_FIREBASE_CONFIGURED && fbAuth && fbAuth.currentUser && !fbAuth.currentUser.emailVerified) { showToast('Pehle apna email verify karein (inbox/spam check karein).', 'warning'); return; }
+      if (Date.now() - (window._wStart || 0) < activeVideo.duration * 900) { showToast('Video poori dekhni hogi.', 'warning'); return; }
+      const vid = activeVideo;
+      user.watchedIds = user.watchedIds || [];
+      user.history = user.history || [];
+      user.watchedIds.push(vid.id);
+      const currWeek = getCurrentWeekKey();
+      if (user.weekKey !== currWeek) {
+        user.weekKey = currWeek;
+        user.weeklyWatched = 1;
+      } else {
+        user.weeklyWatched = (user.weeklyWatched || 0) + 1;
+      }
+      vid.views = (vid.views || 0) + 1;
+      const rating = parseInt(document.getElementById('ratingInput').value, 10) || 0;
+      const fbText = document.getElementById('feedbackInput').value.trim().slice(0, 120);
+      if (rating || fbText) {
+        const review = { by: user.id, name: user.name || '', rating, text: fbText, at: Date.now() };
+        vid.reviews = [...(vid.reviews || []), review];
+        if (IS_FIREBASE_CONFIGURED && fbDb) fbDb.collection('videos').doc(vid.id).update({ reviews: firebase.firestore.FieldValue.arrayUnion(review) }).catch(() => {});
+      }
+
+      const fb = document.getElementById('feedbackInput').value.trim();
+      const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      let earnedNow = 0;
+      let toastMsg = 'Full watch verified!';
+
+      if (vid.format === 'short' && !vid.isOwnerVideo) {
+        if (!isOwnerUser(user)) {
+          user.shortsProgress = (user.shortsProgress || 0) + 1;
+          if (user.shortsProgress >= SHORTS_PER_CREDIT) {
+            user.shortsProgress = 0;
+            user.credits = (user.credits || 0) + 1;
+            earnedNow = 1;
+            toastMsg = '3 Shorts complete! +1 Credit add ho gaya!';
+            user.history.unshift({ id: 'tx_' + Date.now(), type: 'earn', amount: 1, label: `3 Shorts Completed (${vid.title})${fb ? ' • Feedback' : ''}`, time: nowTime });
+          } else {
+            toastMsg = `Short complete (${user.shortsProgress}/3)! ${SHORTS_PER_CREDIT - user.shortsProgress} aur Shorts dekhein +1 Credit ke liye.`;
+            user.history.unshift({ id: 'tx_' + Date.now(), type: 'earn', amount: 0, label: `Short Watched (${user.shortsProgress}/3): ${vid.title}`, time: nowTime });
+          }
+        }
+      } else {
+        earnedNow = vid.reward;
+        if (!isOwnerUser(user)) {
+          user.credits = (user.credits || 0) + earnedNow;
+          toastMsg = `+${earnedNow} Credits aapke wallet mein add ho gaye!`;
+        }
+        user.history.unshift({ id: 'tx_' + Date.now(), type: 'earn', amount: earnedNow, label: `Full Watched: ${vid.title}${fb ? ' • Feedback' : ''}`, time: nowTime });
+      }
+
+      saveLocalState();
+      await persistUserDoc(user);
+      if (IS_FIREBASE_CONFIGURED && fbDb) {
+        fbDb.collection('videos').doc(vid.id).update({ views: firebase.firestore.FieldValue.increment(1) }).catch(() => {});
+        if (!isOwnerUser(user)) {
+          fbDb.collection('leaderboard').doc(user.id).set({
+            name: user.name || 'Creator',
+            channel: user.channel || '@Creator',
+            weekKey: user.weekKey || getCurrentWeekKey(),
+            weeklyWatched: user.weeklyWatched || 1,
+            totalWatched: (user.watchedIds || []).length,
+            isAdmin: false,
+            updatedAt: Date.now()
+          }, { merge: true }).catch(() => {});
+        }
+      }
+      if (window.confetti && (earnedNow > 0 || isOwnerUser(user))) {
+        confetti({ particleCount: 55, spread: 60, origin: { y: 0.7 } });
+      }
+      showToast(toastMsg, 'success');
+      updateWatchUI();
+      renderAll();
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      const user = getCurrentUser();
+      if (document.hidden && activeVideo && user && !isClaimReady && !isTimerPaused && !(user.watchedIds || []).includes(activeVideo.id)) {
+        isTimerPaused = true;
+        updateWatchUI();
+        showToast('Tab switch karne par watch timer pause ho gaya!', 'warning');
+      }
+    });
+
+    let lastDetectedYtId = '';
+    document.getElementById('ytUrl').addEventListener('input', e => {
+      const hint = document.getElementById('urlPreviewHint');
+      const val = e.target.value.trim();
+      const id = extractYouTubeId(val);
+      if (!val) {
+        lastDetectedYtId = '';
+        detectedDurationSecs = 0;
+        document.getElementById('ytDuration').value = '0';
+        document.getElementById('detectedDurationLabel').textContent = 'Link dalein...';
+        document.getElementById('manualDurationWrap').classList.add('hidden');
+        document.getElementById('retryDetectBtn').classList.add('hidden');
+        hint.textContent = 'Standard Long Videos aur YouTube Shorts links dono supported hain.';
+        hint.className = 'text-xs text-slate-400 mt-1.5';
+      } else if (id) {
+        if (val.includes('/shorts/')) {
+          const shortRadio = document.querySelector('input[name="videoFormat"][value="short"]');
+          if (shortRadio) { shortRadio.checked = true; syncUploadFormatOptions(); }
+        }
+        if (id !== lastDetectedYtId) {
+          lastDetectedYtId = id;
+          hint.textContent = `Valid YouTube link (${id}) — Exact video length detect ki ja rahi hai...`;
+          hint.className = 'text-xs text-amber-300 mt-1.5 font-medium';
+          detectYouTubeDuration(id);
+        }
+      } else {
+        lastDetectedYtId = '';
+        hint.textContent = 'Valid YouTube URL dalein (youtube.com/watch?v=... ya youtube.com/shorts/...)';
+        hint.className = 'text-xs text-red-400 mt-1.5';
+      }
+    });
+
+    document.getElementById('retryDetectBtn').addEventListener('click', () => {
+      const id = extractYouTubeId(document.getElementById('ytUrl').value.trim());
+      if (id) detectYouTubeDuration(id);
+    });
+
+    function syncManualDuration() {
+      const mins = Math.max(0, parseInt(document.getElementById('manualMin').value, 10) || 0);
+      const secs = Math.max(0, Math.min(59, parseInt(document.getElementById('manualSec').value, 10) || 0));
+      const total = mins * 60 + secs;
+      if (total > 0) setDetectedDuration(total, 'Manual duration');
+    }
+    document.getElementById('manualMin').addEventListener('input', syncManualDuration);
+    document.getElementById('manualSec').addEventListener('input', syncManualDuration);
+
+    document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const user = getCurrentUser();
+      if (!user) { openAuthModal('login'); return; }
+      const owner = isOwnerUser(user);
+      const effectiveCost = owner ? 0 : state.uploadCost;
+      if (!owner && (user.credits || 0) < effectiveCost) {
+        showToast('Kaafi credits nahi hain!', 'error');
+        return;
+      }
+      const ytId = extractYouTubeId(document.getElementById('ytUrl').value.trim());
+      if (!ytId) { showToast('Sahi YouTube video link dalein.', 'error'); return; }
+      if (IS_FIREBASE_CONFIGURED && fbAuth && fbAuth.currentUser && !fbAuth.currentUser.emailVerified) { showToast('Upload ke liye pehle email verify karein.', 'warning'); return; }
+      if (state.videos.some(v => v.ytId === ytId)) { showToast('Ye video pehle se live hai.', 'error'); return; }
+      if (!owner && state.videos.filter(v => v.ownerUserId === user.id && Date.now() - v.uploadedAt < 864e5).length >= 3) { showToast('24 ghante mein max 3 videos upload ho sakte hain.', 'warning'); return; }
+      const duration = parseInt(document.getElementById('ytDuration').value, 10) || 0;
+      if (duration <= 0) {
+        showToast('Video length detect hone ka wait karein ya exact Min/Sec dalein.', 'warning');
+        document.getElementById('manualDurationWrap').classList.remove('hidden');
+        return;
+      }
+
+      const format = duration <= 60 ? 'short' : 'long';
+      const title = document.getElementById('ytTitle').value.trim();
+      const rawChannel = document.getElementById('ytChannel').value.trim();
+      const category = document.getElementById('ytCategory').value;
+      const reward = calcReward(owner, duration);
+      const pinned = owner && document.getElementById('ytPinned').checked;
+      const nowTs = Date.now();
+
+      const newVid = {
+        id: 'vid_' + nowTs,
+        ytId,
+        format,
+        title,
+        channel: rawChannel.startsWith('@') ? rawChannel : '@' + rawChannel,
+        category,
+        duration,
+        reward,
+        views: 0,
+        pinned,
+        isOwnerVideo: owner,
+        ownerUserId: user.id,
+        uploadedAt: nowTs,
+        expiresAt: owner ? 0 : nowTs + VIDEO_TTL_MS
+      };
+
+      if (!owner) user.credits -= effectiveCost;
+      user.history = user.history || [];
+      user.history.unshift({
+        id: 'tx_' + nowTs,
+        type: 'spend',
+        amount: effectiveCost,
+        label: owner ? `Owner Free Upload: ${title}` : `Uploaded: ${title}`,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+
+      if (IS_FIREBASE_CONFIGURED && fbDb) {
+        const docPayload = { ...newVid };
+        delete docPayload.id;
+        if (!owner) docPayload.expireAt = firebase.firestore.Timestamp.fromMillis(newVid.expiresAt);
+        await fbDb.collection('videos').add(docPayload);
+        await persistUserDoc(user);
+      } else {
+        state.videos.unshift(newVid);
+        saveLocalState();
+      }
+
+      e.target.reset();
+      lastDetectedYtId = '';
+      detectedDurationSecs = 0;
+      document.getElementById('ytDuration').value = '0';
+      document.getElementById('detectedDurationLabel').textContent = 'Link dalein...';
+      document.getElementById('manualDurationWrap').classList.add('hidden');
+      document.getElementById('retryDetectBtn').classList.add('hidden');
+      document.querySelector('input[name="videoFormat"][value="long"]').checked = true;
+      showToast(owner ? `Admin video permanent live ho gayi! (${getVideoRewardLabel(newVid)})` : `Video 24 hours ke liye live ho gaya! (${getVideoRewardLabel(newVid)})`, 'success');
+      switchTab('feed');
+    });
+
+    document.getElementById('forgotBtn').addEventListener('click', async () => {
+      const em = document.getElementById('loginEmail').value.trim();
+      if (!IS_FIREBASE_CONFIGURED || !fbAuth) { showToast('Password reset live (Firebase) site par hi kaam karta hai.', 'warning'); return; }
+      if (!em) { showToast('Pehle upar apna Gmail likhein.', 'warning'); return; }
+      try { await fbAuth.sendPasswordResetEmail(em); showToast('Password reset link email par bhej diya.', 'success'); }
+      catch (err) { showToast(err.message || 'Reset fail hua.', 'error'); }
+    });
+
+    const LEGAL = {
+      privacy: ['Privacy Policy', 'Hum aapka naam, channel handle, email aur site par aapki activity (credits, videos, ratings) Firebase (Google) par save karte hain. Ye data sirf site chalane ke liye use hota hai, kisi ko bechta nahi. Data delete karwane ke liye is email par likhein: ' + ADMIN_EMAIL],
+      terms: ['Terms', 'Sirf apni ya authorised videos dalein. Fake views, bots, spam, adult ya illegal content mana hai. Rule todne par video hata di jayegi aur account ban ho sakta hai. Credits ki koi paise ki value nahi hai. Site "as is" di jati hai.']
+    };
+    document.querySelectorAll('[data-legal]').forEach(b => b.addEventListener('click', () => {
+      const [t, body] = LEGAL[b.dataset.legal];
+      document.getElementById('legalTitle').textContent = t;
+      document.getElementById('legalBody').textContent = body;
+      document.getElementById('legalDlg').showModal();
+    }));
+    document.getElementById('legalClose').addEventListener('click', () => document.getElementById('legalDlg').close());
+
+    // ---- Home screen / App install (PWA)
+    let deferredInstall = null;
+    const installBtn = document.getElementById('installBtn');
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (!isStandalone) installBtn.classList.remove('hidden');
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstall = e; });
+    window.addEventListener('appinstalled', () => { installBtn.classList.add('hidden'); deferredInstall = null; });
+    installBtn.addEventListener('click', async () => {
+      if (deferredInstall) {
+        deferredInstall.prompt();
+        try { await deferredInstall.userChoice; } catch (e) {}
+        deferredInstall = null;
+        return;
+      }
+      const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      document.getElementById('legalTitle').textContent = 'Home screen par add karein';
+      document.getElementById('legalBody').textContent = ios
+        ? 'Safari mein neeche Share button dabayein, phir "Add to Home Screen" chunein.'
+        : 'Chrome ke upar right mein teen dot (⋮) dabayein, phir "Add to Home screen" ya "Install app" chunein.';
+      document.getElementById('legalDlg').showModal();
+    });
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+    // Boot
+    initFirebaseLive();
+    purgeExpiredVideos(true);
+    setInterval(() => {
+      purgeExpiredVideos(false);
+      if (state.videos.length > 0) renderAll();
+    }, 30000);
+    renderAll();
+  </script>
+</body>
+</html>
